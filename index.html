@@ -209,6 +209,9 @@ html,body{overflow-x:clip}
 .stitle h3::after{content:"";display:block;width:28px;height:2px;background:var(--hull);margin:16px auto 0}
 .stitle p{margin:14px 0 0;color:var(--muted);font-size:14px}
 .stitle .meta{text-align:center;margin-top:10px}
+.autoref{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:4px 12px;border-radius:999px;background:var(--s-work-soft);color:var(--s-work);font-size:12px;font-weight:600}
+.autoref i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:blink 1.6s infinite}
+.autoref b{font-weight:700}
 /* 선박 위치 지도 */
 .vmap{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--bg);height:560px}
 .vmap iframe{display:block;width:100%;height:100%;border:0}
@@ -459,7 +462,8 @@ footer a{color:var(--accent)}
   <div id="view-ocean" class="view" hidden>
     <div class="stitle">
       <h3>MT OCEAN ACE 11 실시간 위치</h3>
-      <p>선박이 보내는 AIS 신호 기준 · 몇 분 간격으로 갱신됩니다</p>
+      <p>선박이 보내는 AIS 신호 기준</p>
+      <div class="autoref"><i></i>지도 5분마다 자동 새로고침 · <b id="mapChecked">-</b></div>
     </div>
     <section>
       <h2>현재 위치 <span class="cnt">지도를 확대·이동할 수 있고, 배를 누르면 속력·침로·목적지가 보입니다</span></h2>
@@ -494,6 +498,7 @@ footer a{color:var(--accent)}
     <h3>SINOKOR 선대 현황</h3>
     <p>SINOKOR(SKR) 선대 접안·본선작업 현황 · 부산 신선대·감만 터미널(BPTC) 기준</p>
     <div class="meta">데이터 갱신 <b id="updated">-</b> · 조회기간 <span id="period">-</span></div>
+    <div class="autoref"><i></i>5분마다 자동 새로고침 · <b>-</b></div>
   </div>
 
   <div class="kpis" id="kpis"></div>
@@ -564,20 +569,46 @@ async function deriveKey(pw){
   const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
   return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2', salt:enc.encode(SALT), iterations:ITER, hash:'SHA-256'}, base, 256));
 }
-async function decrypt(raw){
-  const E = window.BERTH_ENC;
+async function decrypt(raw, E = window.BERTH_ENC){
   const key = await crypto.subtle.importKey('raw', raw, 'AES-CBC', false, ['decrypt']);
   const pt = await crypto.subtle.decrypt({name:'AES-CBC', iv:b64d(E.iv)}, key, b64d(E.ct));
   return JSON.parse(new TextDecoder().decode(pt));   // 비밀번호가 틀리면 여기서 실패
 }
-function open(D){ lock.hidden = true; wrap.hidden = false; startApp(D); initPortal(); }
+// ---- 5분마다 새 데이터 자동 반영 ----
+const REFRESH_MS = 5 * 60 * 1000;
+let curKey = null, lastUpdated = null, lastCheck = 0;
+async function refresh(){
+  if(!curKey) return;
+  lastCheck = Date.now();
+  try {
+    const txt = await (await fetch('data/skr.enc.js?t=' + Date.now(), {cache:'no-store'})).text();
+    const E = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+    const D = await decrypt(curKey, E);
+    if(D.updated_at !== lastUpdated){ lastUpdated = D.updated_at; startApp(D); }
+    setChecked(true);
+  } catch(e){ setChecked(false); }
+}
+function setChecked(ok){
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const s = ok ? `${p(d.getHours())}:${p(d.getMinutes())} 확인` : '확인 실패 · 5분 뒤 다시 시도';
+  document.querySelectorAll('.autoref b').forEach(b => b.textContent = s);
+}
+function open(D, raw){
+  curKey = raw; lastUpdated = D.updated_at;
+  lock.hidden = true; wrap.hidden = false; startApp(D); initPortal();
+  refresh();                                   // 처음 열 때도 최신 파일을 한 번 더 확인 (브라우저 캐시 대비)
+  setInterval(() => { if(!document.hidden) refresh(); }, REFRESH_MS);
+  document.addEventListener('visibilitychange', () => {   // 다른 창을 보다 돌아오면 바로 확인
+    if(!document.hidden && Date.now() - lastCheck > REFRESH_MS) refresh();
+  });
+}
 document.getElementById('logout').onclick = () => { store.del(); location.reload(); };
 (async () => {
   if(!window.BERTH_ENC || !window.crypto || !crypto.subtle){
     lock.hidden = false; msg.textContent = '데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.'; return;
   }
   const saved = store.get();
-  if(saved){ try { return open(await decrypt(b64d(saved))); } catch(e){ store.del(); } }
+  if(saved){ try { const raw = b64d(saved); return open(await decrypt(raw), raw); } catch(e){ store.del(); } }
   lock.hidden = false;
   document.getElementById('pw').focus();
   document.getElementById('lockForm').onsubmit = async ev => {
@@ -587,7 +618,7 @@ document.getElementById('logout').onclick = () => { store.del(); location.reload
       const raw = await deriveKey(document.getElementById('pw').value);
       const D = await decrypt(raw);
       if(document.getElementById('remember').checked) store.set(b64e(raw));
-      msg.textContent = ''; open(D);
+      msg.textContent = ''; open(D, raw);
     } catch(e){
       msg.textContent = '비밀번호가 올바르지 않습니다.'; btn.disabled = false;
       document.getElementById('pw').select();
@@ -664,9 +695,15 @@ function buildMenu(){
   gnb.addEventListener('mouseleave', () => gnb.classList.remove('shut'));
 }
 // VesselFinder 무료 지도 (화면을 처음 열 때만 불러옴)
-function loadOceanMap(){
+// 5분마다 지도를 다시 불러옴. 화면에 없을 때는 건너뛰고, 다시 열 때 5분이 지났으면 새로 불러옴
+let mapLoadedAt = 0;
+function loadOceanMap(force){
   const f = document.getElementById('oceanMap');
-  if(f.src) return;
+  if(f.src && !force && Date.now() - mapLoadedAt < 5 * 60 * 1000) return;
+  mapLoadedAt = Date.now();
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  document.getElementById('mapChecked').textContent = `${p(d.getHours())}:${p(d.getMinutes())} 불러옴`;
+  if(f.src){ f.src = f.src; return; }
   const q = new URLSearchParams({ zoom:'9', lat:'undefined', lon:'undefined', width:'100%', height:'560',
     names:'true', imo:'9655793', track:'true', fleet:'false', fleet_name:'false',
     fleet_hide_old_positions:'false', clicktoact:'false', store_pos:'false',
@@ -721,7 +758,14 @@ function route(){
     window.scrollTo({top, behavior:'smooth'});
   } else window.scrollTo(0, 0);
 }
-function initPortal(){ buildMenu(); window.addEventListener('hashchange', route); route(); }
+function initPortal(){
+  buildMenu(); window.addEventListener('hashchange', route); route();
+  setInterval(() => {
+    const v = document.getElementById('view-ocean');
+    // 지도를 직접 만지고 있는 중(지도에 포커스)이면 이번 차례는 건너뜀
+    if(!v.hidden && !document.hidden && document.activeElement !== document.getElementById('oceanMap')) loadOceanMap(true);
+  }, 5 * 60 * 1000);
+}
 
 function startApp(D){
 const H = 3600e3, DAY = 24*H;
@@ -826,8 +870,8 @@ document.getElementById('nowCards').innerHTML = nowList.length ? nowList.map(c=>
   el.appendChild(line);
 })();
 
-// 테이블
-let tab='calls', sortKey='_start', sortDir=1, page=1;
+// 테이블 (자동 새로고침 때도 보던 탭·정렬·페이지·검색어를 그대로 유지)
+let {tab, sortKey, sortDir, page} = TABLE_STATE;
 const PAGE_SIZE = 20;
 const COLS_CALLS = [
   ['status','상태'],['_prog','작업률'],['vessel','선박명'],['voyage','항차'],['terminal','터미널'],['berth','선석'],
@@ -871,13 +915,14 @@ function fleet(list){
   });
 }
 function render(){
+  Object.assign(TABLE_STATE, {tab, sortKey, sortDir, page});
   let rows, cols;
   if(tab==='calls'){ rows=filtered(); cols=COLS_CALLS; }
   else { rows=fleet(filtered()); cols=COLS_FLEET; }
   const k=sortKey;
   rows.sort((a,b)=>{const x=a[k],y=b[k]; if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return (x>y?1:x<y?-1:0)*sortDir;});
   const total = rows.length, pages = Math.max(1, Math.ceil(total/PAGE_SIZE));
-  if(page>pages) page=pages;
+  if(page>pages) page=TABLE_STATE.page=pages;
   const first = (page-1)*PAGE_SIZE;
   rows = rows.slice(first, first+PAGE_SIZE);
   const head = cols.map(([key,lab,num])=>`<th data-k="${key}" class="${num?'num':''}">${lab}${key===sortKey?(sortDir>0?' ▲':' ▼'):''}</th>`).join('');
@@ -909,10 +954,11 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
   tab=b.dataset.tab; sortKey = tab==='calls' ? '_start' : 'next'; sortDir=1; page=1; render();
 });
-['q','fTerm','fStat'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{page=1; render();}));
-document.getElementById('fStat').value='active';
+['q','fTerm','fStat'].forEach(id=>document.getElementById(id).oninput=()=>{page=1; render();});
+if(!TABLE_STATE.init){ document.getElementById('fStat').value='active'; TABLE_STATE.init=true; }
 render();
 }
+const TABLE_STATE = {tab:'calls', sortKey:'_start', sortDir:1, page:1, init:false};
 </script>
 </body>
 </html>
