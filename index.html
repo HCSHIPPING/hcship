@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKR 선대 부산 접안현황</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#15202b; --muted:#5b6673; --line:#e3e7ec;
+  --accent:#0b5cad; --accent-soft:#e6f0fa;
+  --s-work:#0f8a5f; --s-work-soft:#e3f5ec;
+  --s-plan:#0b5cad; --s-plan-soft:#e6f0fa;
+  --s-done:#8a94a0; --s-done-soft:#eef0f3;
+  --s-wait:#b46900; --s-wait-soft:#fdf1df;
+  --now:#d33b3b;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141a; --panel:#161d25; --ink:#e6ebf0; --muted:#94a0ad; --line:#26313c;
+    --accent:#5aa6f0; --accent-soft:#16283b;
+    --s-work:#3cc48f; --s-work-soft:#123026;
+    --s-plan:#5aa6f0; --s-plan-soft:#16283b;
+    --s-done:#6b7684; --s-done-soft:#1f2730;
+    --s-wait:#e2a03f; --s-wait-soft:#33260f;
+    --now:#ff6b6b;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --panel:#161d25; --ink:#e6ebf0; --muted:#94a0ad; --line:#26313c;
+  --accent:#5aa6f0; --accent-soft:#16283b;
+  --s-work:#3cc48f; --s-work-soft:#123026;
+  --s-plan:#5aa6f0; --s-plan-soft:#16283b;
+  --s-done:#6b7684; --s-done-soft:#1f2730;
+  --s-wait:#e2a03f; --s-wait-soft:#33260f;
+  --now:#ff6b6b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+h1{font-size:22px;margin:0;letter-spacing:-.3px}
+h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px}
+.meta{color:var(--muted);font-size:12.5px;text-align:right}
+.meta b{color:var(--ink);font-weight:600}
+h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h2 .cnt{font-weight:400;color:var(--muted);font-size:13px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi .l{color:var(--muted);font-size:12.5px}
+.kpi .v{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
+.kpi .s{color:var(--muted);font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-left:4px solid var(--s-work);border-radius:8px;padding:12px 14px}
+.card.wait{border-left-color:var(--s-wait)}
+.card .vn{font-weight:700;font-size:15px}
+.card .sub{color:var(--muted);font-size:12.5px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0 0;font-size:12.5px}
+.card dt{color:var(--muted)} .card dd{margin:0;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--s-work)}
+.empty{color:var(--muted);padding:8px 0}
+/* timeline */
+.tl-scroll{overflow-x:auto}
+.tl{position:relative;min-width:900px}
+.tl-head{display:flex;margin-left:84px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.tl-head div{flex:1;padding:2px 4px;border-left:1px solid var(--line)}
+.tl-head div.today{color:var(--now);font-weight:700}
+.tl-row{display:flex;align-items:stretch;border-bottom:1px solid var(--line);min-height:38px}
+.tl-row .lab{width:84px;flex:none;font-size:12.5px;padding:8px 6px;color:var(--muted)}
+.tl-row .lane{position:relative;flex:1}
+.tl-grid{position:absolute;inset:0 0 0 84px;display:flex;pointer-events:none}
+.tl-grid div{flex:1;border-left:1px dashed var(--line)}
+.tl-bar{position:absolute;top:5px;height:27px;line-height:27px!important;border-radius:5px;font-size:11.5px;line-height:28px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:default;border:1px solid}
+.tl-bar.working{background:var(--s-work-soft);border-color:var(--s-work);color:var(--ink)}
+.tl-bar.scheduled{background:var(--s-plan-soft);border-color:var(--s-plan);color:var(--ink)}
+.tl-bar.departed{background:var(--s-done-soft);border-color:var(--s-done);color:var(--muted)}
+.tl-bar.waiting{background:var(--s-wait-soft);border-color:var(--s-wait);color:var(--ink)}
+.tl-now{position:absolute;top:0;bottom:0;width:2px;background:var(--now);pointer-events:none;z-index:2}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+/* filters + table */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.filters input,.filters select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.filters input{flex:1;min-width:180px}
+.tabs{display:flex;gap:4px;margin-bottom:10px}
+.tabs button{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--muted);padding:6px 14px;border-radius:6px;cursor:pointer}
+.tabs button.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);font-weight:600}
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--panel)}
+th.num,td.num{text-align:right}
+tr:hover td{background:var(--accent-soft)}
+.pill{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:10px;font-weight:600}
+.pill.working{background:var(--s-work-soft);color:var(--s-work)}
+.pill.scheduled{background:var(--s-plan-soft);color:var(--s-plan)}
+.pill.departed{background:var(--s-done-soft);color:var(--s-done)}
+.pill.waiting{background:var(--s-wait-soft);color:var(--s-wait)}
+.vname{font-weight:600}
+.dim{color:var(--muted)}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:24px}
+footer a{color:var(--accent)}
+@media (max-width:640px){ h1{font-size:19px} .meta{text-align:left} .kpi .v{font-size:24px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>SINOKOR(SKR) 선대 운항·접안 현황
+      <small>부산 신선대·감만 터미널(BPTC) 선석배정 기준</small></h1>
+    <div class="meta">데이터 갱신 <b id="updated">-</b><br>조회기간 <span id="period">-</span></div>
+  </header>
+
+  <div class="kpis" id="kpis"></div>
+
+  <section>
+    <h2>지금 접안 중 <span class="cnt" id="nowCnt"></span></h2>
+    <div class="cards" id="nowCards"></div>
+  </section>
+
+  <section>
+    <h2>선석 타임라인 <span class="cnt">어제 ~ 7일 후 · 막대에 마우스를 올리면 상세</span></h2>
+    <div class="tl-scroll"><div class="tl" id="timeline"></div></div>
+    <div class="legend">
+      <span style="--c:var(--s-work)">접안·작업중</span>
+      <span style="--c:var(--s-plan)">입항 예정</span>
+      <span style="--c:var(--s-wait)">입항 지연(예정시각 경과)</span>
+      <span style="--c:var(--s-done)">출항 완료</span>
+      <span style="--c:var(--now)">현재 시각</span>
+    </div>
+  </section>
+
+  <section>
+    <div class="tabs">
+      <button class="on" data-tab="calls">항차별 스케줄</button>
+      <button data-tab="fleet">선박별 요약</button>
+    </div>
+    <div class="filters">
+      <input id="q" type="search" placeholder="선박명 · 항차 · 항로 검색">
+      <select id="fTerm"><option value="">전체 터미널</option><option>신선대</option><option>감만</option></select>
+      <select id="fStat">
+        <option value="">전체 상태</option>
+        <option value="active">출항 전 (작업중+예정)</option>
+        <option value="working">접안·작업중</option>
+        <option value="scheduled">입항 예정</option>
+        <option value="waiting">입항 지연</option>
+        <option value="departed">출항 완료</option>
+      </select>
+    </div>
+    <div class="tbl-scroll" id="tableBox"></div>
+  </section>
+
+  <footer>
+    출처: <a href="https://info.bptc.co.kr/content/sw/frame/berth_status_text_frame_sw_kr.jsp?p_id=BETX_SH_KR&snb_num=2&snb_div=service" target="_blank" rel="noopener">BPTC 정보조회서비스 · 선석배정 현황(T)</a>
+    · 선사코드 SKR · 시각은 모두 한국시간(KST)
+  </footer>
+</div>
+
+<script src="data/skr.js"></script>
+<script>
+(function(){
+const D = window.BERTH_DATA;
+if(!D){document.querySelector('.wrap').insertAdjacentHTML('beforeend','<p>데이터를 불러오지 못했습니다.</p>');return;}
+const H = 3600e3, DAY = 24*H;
+const now = Date.now();
+const t = s => s ? Date.parse(s) : null;
+const pad = n => String(n).padStart(2,'0');
+// KST 기준 표시
+const kst = ms => { const d = new Date(ms + 9*H); return d; };
+const fmt = ms => { if(ms==null) return ''; const d=kst(ms); return `${pad(d.getUTCMonth()+1)}/${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; };
+const WD = ['일','월','화','수','목','금','토'];
+const dur = ms => { if(ms==null) return ''; const neg = ms<0; ms=Math.abs(ms); const d=Math.floor(ms/DAY), h=Math.round((ms%DAY)/H); const s = d? `${d}일 ${h}시간` : `${h}시간`; return neg? '-'+s : s; };
+const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const STAT = {working:'접안·작업중', scheduled:'입항 예정', waiting:'입항 지연', departed:'출항 완료'};
+const calls = D.calls.map(c => {
+  const eta=t(c.eta), ata=t(c.ata), etd=t(c.etd), wd=t(c.work_done);
+  let status;
+  if(ata && etd && etd <= now) status='departed';
+  else if(!ata && etd && etd <= now) status='departed';
+  else if(ata) status='working';
+  else if(eta && eta < now) status='waiting';
+  else status='scheduled';
+  const start = ata || eta;
+  return {...c, _eta:eta, _ata:ata, _etd:etd, _wd:wd, _start:start, _stay: (start&&etd)? etd-start : null, status};
+});
+
+document.getElementById('updated').textContent = (()=>{const u=t(D.updated_at); return fmt(u)+' KST';})();
+document.getElementById('period').textContent = `${D.period.from} ~ ${D.period.to}`;
+
+// KPI
+const working = calls.filter(c=>c.status==='working');
+const in24 = calls.filter(c=>c.status!=='departed' && !c._ata && c._eta && c._eta < now+DAY);
+const in7 = calls.filter(c=>c.status!=='departed' && !c._ata && c._eta && c._eta < now+7*DAY);
+const vessels = new Set(calls.map(c=>c.vessel));
+const box = (l,v,s)=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+document.getElementById('kpis').innerHTML =
+  box('지금 접안 중', working.length, '척 (작업중)') +
+  box('24시간 내 입항', in24.length, '척') +
+  box('7일 내 입항', in7.length, '척') +
+  box('조회기간 내 선박', vessels.size, `척 · 총 ${calls.length}항차`);
+
+// 지금 접안 중 카드 (+ 입항 지연)
+const nowList = calls.filter(c=>c.status==='working'||c.status==='waiting').sort((a,b)=>(a._etd||0)-(b._etd||0));
+document.getElementById('nowCnt').textContent = `${working.length}척` + (nowList.length>working.length? ` · 입항 지연 ${nowList.length-working.length}척`:'');
+document.getElementById('nowCards').innerHTML = nowList.length ? nowList.map(c=>{
+  const p = (c._start && c._etd) ? Math.min(100, Math.max(0, (now-c._start)/(c._etd-c._start)*100)) : 0;
+  const left = c._etd ? c._etd-now : null;
+  return `<div class="card ${c.status==='waiting'?'wait':''}">
+    <div class="vn">${esc(c.vessel)}</div>
+    <div class="sub">${esc(c.terminal)} ${esc(c.berth)}번 선석 · ${esc(c.voyage)} · ${esc(c.route)} ${c.status==='waiting'?'· <b style="color:var(--s-wait)">입항 대기</b>':''}</div>
+    <dl>
+      <dt>입항</dt><dd>${c._ata? fmt(c._ata) : fmt(c._eta)+' (예정)'}</dd>
+      <dt>출항 예정</dt><dd>${fmt(c._etd)} ${left!=null? `<span class="dim">(${dur(left)} 남음)</span>`:''}</dd>
+      ${c._wd? `<dt>작업완료</dt><dd>${fmt(c._wd)}</dd>`:''}
+      <dt>양하/선적</dt><dd>${c.discharge} / ${c.load}</dd>
+    </dl>
+    ${c.status==='working'? `<div class="bar" title="체류 진행률 ${p.toFixed(0)}%"><i style="width:${p}%"></i></div>`:''}
+  </div>`;}).join('') : '<div class="empty">현재 접안 중인 SKR 선박이 없습니다.</div>';
+
+// 타임라인
+(function(){
+  const d0 = kst(now); // 오늘 00:00 KST
+  const today0 = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate()) - 9*H;
+  const from = today0 - DAY, to = today0 + 8*DAY, span = to-from;
+  const days = []; for(let x=from;x<to;x+=DAY) days.push(x);
+  const lanes = [...new Set(calls.map(c=>c.terminal+'|'+c.berth))]
+    .sort((a,b)=>{const [ta,ba]=a.split('|'),[tb,bb]=b.split('|'); return (ta===tb?0:(ta==='신선대'?-1:1)) || (+ba - +bb);});
+  let html = `<div class="tl-head">${days.map(x=>{const d=kst(x);return `<div class="${x===today0?'today':''}">${d.getUTCMonth()+1}/${d.getUTCDate()} (${WD[d.getUTCDay()]})</div>`;}).join('')}</div>`;
+  html += `<div style="position:relative">`;
+  html += `<div class="tl-grid">${days.map(()=>'<div></div>').join('')}</div>`;
+  for(const lane of lanes){
+    const [term,berth]=lane.split('|');
+    const items = calls.filter(c=>c.terminal===term && c.berth===berth && c._start && c._etd && c._etd>from && c._start<to)
+      .sort((a,b)=>a._start-b._start);
+    // 시간이 겹치는 항차는 아래 줄로 쌓기
+    const ends = [];
+    for(const c of items){ let i = ends.findIndex(e=>e<=c._start); if(i<0){ i=ends.length; ends.push(0);} ends[i]=c._etd; c._sub=i; }
+    const nSub = Math.max(1, ends.length);
+    html += `<div class="tl-row" style="min-height:${nSub*32+6}px"><div class="lab">${esc(term)} ${esc(berth)}번</div><div class="lane">`;
+    for(const c of items){
+      const l = Math.max(0,(c._start-from)/span*100), r = Math.min(100,(c._etd-from)/span*100);
+      const tip = `${c.vessel} (${c.voyage})\n상태: ${STAT[c.status]}\n입항: ${c._ata?fmt(c._ata):fmt(c._eta)+' 예정'}\n출항: ${fmt(c._etd)}\n체류: ${dur(c._stay)}\n양하 ${c.discharge} / 선적 ${c.load} · 항로 ${c.route}`;
+      html += `<div class="tl-bar ${c.status}" style="left:${l}%;width:${Math.max(r-l,.4)}%;top:${5+c._sub*32}px" title="${esc(tip)}">${esc(c.vessel)}</div>`;
+    }
+    html += `</div></div>`;
+  }
+  html += `</div>`;
+  const el = document.getElementById('timeline');
+  el.innerHTML = html;
+  const nowPct = (now-from)/span;
+  const line = document.createElement('div'); line.className='tl-now';
+  line.style.left = `calc(84px + (100% - 84px) * ${nowPct})`;
+  el.appendChild(line);
+})();
+
+// 테이블
+let tab='calls', sortKey='_start', sortDir=1;
+const COLS_CALLS = [
+  ['status','상태'],['vessel','선박명'],['voyage','항차'],['terminal','터미널'],['berth','선석'],
+  ['_eta','입항예정'],['_ata','입항'],['_wd','작업완료'],['_etd','출항'],['_stay','체류'],
+  ['discharge','양하',1],['load','선적',1],['route','항로'],['quarantine','검역']
+];
+const COLS_FLEET = [
+  ['vessel','선박명'],['state','현재 상태'],['where','위치/다음 기항'],['next','다음 입항(예정)'],['nextEtd','출항'],['calls','기간 내 항차',1],['routes','항로']
+];
+function filtered(){
+  const q=document.getElementById('q').value.trim().toUpperCase();
+  const ft=document.getElementById('fTerm').value, fs=document.getElementById('fStat').value;
+  return calls.filter(c=>
+    (!q || (c.vessel+' '+c.voyage+' '+c.route).toUpperCase().includes(q)) &&
+    (!ft || c.terminal===ft) &&
+    (!fs || (fs==='active'? c.status!=='departed' : c.status===fs)));
+}
+function cell(c,k){
+  const v=c[k];
+  if(k==='status') return `<span class="pill ${v}">${STAT[v]}</span>`;
+  if(k==='vessel') return `<span class="vname">${esc(v)}</span>`;
+  if(k==='_stay') return dur(v);
+  if(k==='berth') return esc(v)+'번';
+  if(k[0]==='_') return fmt(v);
+  return esc(v);
+}
+function fleet(list){
+  const m=new Map();
+  for(const c of list){ if(!m.has(c.vessel)) m.set(c.vessel,[]); m.get(c.vessel).push(c); }
+  return [...m].map(([v,cs])=>{
+    cs.sort((a,b)=>(a._start||0)-(b._start||0));
+    const cur = cs.find(c=>c.status==='working') || cs.find(c=>c.status==='waiting') || cs.find(c=>c.status==='scheduled');
+    const last = [...cs].reverse().find(c=>c.status==='departed');
+    const ref = cur || last;
+    return {vessel:v, status: ref.status,
+      state: cur? cur.status : 'departed',
+      where: ref? `${ref.terminal} ${ref.berth}번 · ${ref.voyage}` : '',
+      next: cur? (cur._ata||cur._eta) : null, nextEtd: ref? ref._etd : null,
+      calls: cs.length, routes:[...new Set(cs.map(c=>c.route))].join(', ')};
+  });
+}
+function render(){
+  let rows, cols;
+  if(tab==='calls'){ rows=filtered(); cols=COLS_CALLS; }
+  else { rows=fleet(filtered()); cols=COLS_FLEET; }
+  const k=sortKey;
+  rows.sort((a,b)=>{const x=a[k],y=b[k]; if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return (x>y?1:x<y?-1:0)*sortDir;});
+  const head = cols.map(([key,lab,num])=>`<th data-k="${key}" class="${num?'num':''}">${lab}${key===sortKey?(sortDir>0?' ▲':' ▼'):''}</th>`).join('');
+  let body;
+  if(tab==='calls') body = rows.map(c=>`<tr>${cols.map(([key,,num])=>`<td class="${num?'num':''}">${cell(c,key)}</td>`).join('')}</tr>`).join('');
+  else body = rows.map(f=>`<tr>
+      <td><span class="vname">${esc(f.vessel)}</span></td>
+      <td><span class="pill ${f.state}">${f.state==='departed'?'기간 내 일정 없음':STAT[f.state]}</span></td>
+      <td>${esc(f.where)}</td><td>${fmt(f.next)}</td><td>${fmt(f.nextEtd)}</td>
+      <td class="num">${f.calls}</td><td class="dim">${esc(f.routes)}</td></tr>`).join('');
+  document.getElementById('tableBox').innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body || `<tr><td colspan="${cols.length}" class="dim">조건에 맞는 자료가 없습니다.</td></tr>`}</tbody></table>
+    <div class="dim" style="margin-top:8px;font-size:12px">${rows.length}건</div>`;
+  document.querySelectorAll('#tableBox th').forEach(th=>th.onclick=()=>{
+    const nk=th.dataset.k; if(nk===sortKey) sortDir*=-1; else {sortKey=nk; sortDir=1;} render();
+  });
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  tab=b.dataset.tab; sortKey = tab==='calls' ? '_start' : 'next'; sortDir=1; render();
+});
+['q','fTerm','fStat'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+document.getElementById('fStat').value='active';
+render();
+})();
+</script>
+</body>
+</html>
