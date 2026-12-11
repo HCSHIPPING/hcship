@@ -155,7 +155,7 @@ html,body{overflow-x:clip}
   .mv .ctrl{bottom:24px}
 }
 /* ===== 메인 섹션 공통 (라벨 + 큰 영문 제목 + 한글 설명) ===== */
-.sec{padding:90px 0 20px;text-align:center}
+.sec{padding:90px 0 70px;text-align:center}
 .sec .lbl{display:inline-block;font-size:12.5px;font-weight:700;color:#fff;background:var(--hull);padding:4px 14px;border-radius:4px}
 .sec .ttl{font:700 clamp(30px,4vw,46px)/1.15 "Montserrat",sans-serif;margin:14px 0 10px;color:var(--ink)}
 .sec .dsc{color:var(--muted);font-size:15px;margin:0 0 40px}
@@ -180,19 +180,6 @@ html,body{overflow-x:clip}
 @media (max-width:1100px){ .biz{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media (max-width:640px){ .biz{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .bz{height:200px} .bz .nm{font-size:16px} .bz .more,.bz .co{display:none} .bz .badge{right:10px;top:10px} }
 @media (max-width:420px){ .gnb .mark .nm small{display:none} .gnb .mark .nm{font-size:12px;letter-spacing:.03em} }
-/* Quick Service */
-.quick{display:flex;align-items:center;gap:28px;margin:70px 0 10px;padding:34px 40px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.quick .qt{font:800 26px/1.05 "Montserrat",sans-serif;color:var(--sea-2);flex:none}
-.quick .qt span{display:block;color:var(--hull)}
-:root[data-theme="dark"] .quick .qt{color:var(--ink)}
-@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .quick .qt{color:var(--ink)} }
-.quick ul{display:flex;flex:1;justify-content:space-around;list-style:none;margin:0;padding:0;flex-wrap:wrap;gap:16px}
-.quick a{display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:600;min-width:110px}
-.quick .qi{position:relative;display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--accent-soft);color:var(--accent);transition:background .2s,color .2s,transform .2s}
-.quick .qi svg{width:32px;height:32px}
-.quick .qi b{position:absolute;right:-6px;top:-4px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:var(--hull);color:#fff;font:800 13px/26px "Montserrat",sans-serif;text-align:center}
-.quick a:hover .qi{background:var(--sea-2);color:#fff;transform:translateY(-3px)}
-@media (max-width:760px){ .quick{flex-direction:column;padding:26px 0} .quick ul{width:100%} .quick a{min-width:90px;font-size:12.5px} }
 /* ===== 서브 페이지: 상단 비주얼 띠 + 탭 + 가운데 제목 ===== */
 .sv{position:relative;height:300px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
 .sv .wm{position:absolute;right:max(16px, calc(50vw - 640px));bottom:-14px;font:800 clamp(60px,10vw,140px)/1 "Montserrat",sans-serif;color:rgba(255,255,255,.06);letter-spacing:.04em;pointer-events:none;white-space:nowrap}
@@ -435,11 +422,6 @@ footer a{color:var(--accent)}
       <p class="dsc">에이치씨해운(주) · 에이치씨진성(주)의 업무를 선택하세요.</p>
       <div class="biz" id="homeTiles"></div>
     </div>
-
-    <div class="quick">
-      <div class="qt">Quick<span>Service</span></div>
-      <ul id="quick"></ul>
-    </div>
   </div>
 
   <!-- 회사 화면 -->
@@ -635,18 +617,6 @@ function buildMenu(){
   });
   gnb.addEventListener('mouseleave', () => gnb.classList.remove('shut'));
 }
-function buildQuick(){
-  const s = CLS_SUMMARY || {working:'-', in24:'-', in7:'-'};
-  const q = [
-    ['sec-now', '지금 접안 중', s.working, svgI('<path d="M4 24h24"/><path d="M7 24V12h5v12"/><path d="M15 24v-8h11v8"/><path d="M9.5 12V6"/>')],
-    ['sec-tl', '24시간 내 입항', s.in24, svgI('<circle cx="16" cy="16" r="11"/><path d="M16 9v7l5 3"/>')],
-    ['sec-table', '7일 내 입항', s.in7, svgI('<rect x="5" y="7" width="22" height="20" rx="2"/><path d="M5 13h22M11 4v6M21 4v6"/>')],
-    ['sec-tl', '선석 타임라인', '', svgI('<path d="M5 8h12M9 16h16M5 24h10"/>')],
-    ['sec-table', '항차별 스케줄', '', svgI('<rect x="5" y="5" width="22" height="22" rx="2"/><path d="M5 12h22M12 12v15"/>')]
-  ];
-  document.getElementById('quick').innerHTML = q.map(([sec, t, n, ic]) => `
-    <li><a href="#/hcshipping/cls-korea/${sec}"><span class="qi">${ic}${n!=='' ? `<b>${n}</b>` : ''}</span>${t}</a></li>`).join('');
-}
 function route(){
   const p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   document.querySelectorAll('.view').forEach(v => v.hidden = true);
@@ -659,7 +629,6 @@ function route(){
   if(!co){
     sub.hidden = true;
     document.getElementById('homeTiles').innerHTML = ORG.flatMap(c => c.units.map(u => bizCard(c, u, true))).join('');
-    buildQuick();
     document.getElementById('view-home').hidden = false;
   } else {
     sub.hidden = false;
