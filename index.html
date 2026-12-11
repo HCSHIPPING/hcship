@@ -209,6 +209,16 @@ html,body{overflow-x:clip}
 .stitle h3::after{content:"";display:block;width:28px;height:2px;background:var(--hull);margin:16px auto 0}
 .stitle p{margin:14px 0 0;color:var(--muted);font-size:14px}
 .stitle .meta{text-align:center;margin-top:10px}
+/* 선박 위치 지도 */
+.vmap{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--bg);height:560px}
+.vmap iframe{display:block;width:100%;height:100%;border:0}
+.vlinks{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:12px;font-size:13px;color:var(--muted)}
+.vlinks a{color:var(--accent);font-weight:600;text-decoration:none} .vlinks a:hover{text-decoration:underline}
+.spec{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0;margin:0;border-top:1px solid var(--line)}
+.spec div{display:flex;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.spec dt{width:76px;flex:none;color:var(--muted);font-size:13px}
+.spec dd{margin:0;font-weight:600}
+@media (max-width:640px){ .vmap{height:420px} }
 /* 카드 */
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
 .tile{position:relative;display:flex;flex-direction:column;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;color:var(--ink);text-decoration:none;box-shadow:var(--shadow);transition:transform .18s,box-shadow .18s,border-color .18s;overflow:hidden}
@@ -246,7 +256,9 @@ h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-
 .meta b{color:var(--ink);font-weight:600}
 h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
 h2::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--hull)}
+h2{flex-wrap:wrap;row-gap:4px}
 h2 .cnt{font-weight:400;color:var(--muted);font-size:13px}
+@media (max-width:640px){ h2 .cnt{flex:1 1 100%;font-size:12px} }
 section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
 .kpi{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);overflow:hidden}
@@ -443,6 +455,39 @@ footer a{color:var(--accent)}
     </section>
   </div>
 
+  <!-- 에이치씨해운(주) > MT OCEAN ACE 11호 업무 -->
+  <div id="view-ocean" class="view" hidden>
+    <div class="stitle">
+      <h3>MT OCEAN ACE 11 실시간 위치</h3>
+      <p>선박이 보내는 AIS 신호 기준 · 몇 분 간격으로 갱신됩니다</p>
+    </div>
+    <section>
+      <h2>현재 위치 <span class="cnt">지도를 확대·이동할 수 있고, 배를 누르면 속력·침로·목적지가 보입니다</span></h2>
+      <div class="vmap"><iframe id="oceanMap" title="MT OCEAN ACE 11 실시간 위치 지도" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <div class="vlinks">
+        크게 보기:
+        <a href="https://www.vesselfinder.com/vessels/details/9655793" target="_blank" rel="noopener">VesselFinder ↗</a>
+        <a href="https://www.marinetraffic.com/en/ais/details/ships/mmsi:440365000" target="_blank" rel="noopener">MarineTraffic ↗</a>
+        <a href="https://www.myshiptracking.com/vessels/mmsi-440365000" target="_blank" rel="noopener">MyShipTracking ↗</a>
+      </div>
+    </section>
+    <section>
+      <h2>선박 제원 <span class="cnt">공개 선박 데이터 기준</span></h2>
+      <dl class="spec">
+        <div><dt>선명</dt><dd>OCEAN ACE 11</dd></div>
+        <div><dt>선종</dt><dd>케미컬·석유제품 운반선</dd></div>
+        <div><dt>선적</dt><dd>대한민국</dd></div>
+        <div><dt>IMO</dt><dd>9655793</dd></div>
+        <div><dt>MMSI</dt><dd>440365000</dd></div>
+        <div><dt>호출부호</dt><dd>D7DD</dd></div>
+        <div><dt>건조</dt><dd>2012년</dd></div>
+        <div><dt>길이 × 폭</dt><dd>약 80 m × 12 m</dd></div>
+        <div><dt>재화중량</dt><dd>2,114 톤</dd></div>
+      </dl>
+    </section>
+    <p class="src">지도 제공: <a href="https://www.vesselfinder.com" target="_blank" rel="noopener">VesselFinder</a> 무료 지도 · 연안에서 멀리 떨어지면 AIS 수신이 끊겨 위치가 늦게 갱신될 수 있습니다.</p>
+  </div>
+
   <!-- 에이치씨해운(주) > CLS KOREA호 업무 -->
   <div id="view-cls" class="view" hidden>
   <div class="stitle">
@@ -564,7 +609,8 @@ const ICONS = {
 };
 const ORG = [
   { id:'hcshipping', name:'에이치씨해운(주)', en:'HC SHIPPING', icon:'tanker', units:[
-    { id:'ocean-ace-11', name:'MT OCEAN ACE 11호 업무', en:'Tanker operation', icon:'tanker' },
+    { id:'ocean-ace-11', name:'MT OCEAN ACE 11호 업무', en:'Tanker operation', icon:'tanker',
+      desc:'실시간 선박 위치(AIS) · 선박 제원', view:'view-ocean' },
     { id:'cls-korea', name:'CLS KOREA호 업무', en:'Container fleet · SINOKOR', icon:'container',
       desc:'SINOKOR 선대 운항 스케줄 · 부산 터미널 접안 · 본선 작업현황', view:'view-cls' }
   ]},
@@ -617,6 +663,16 @@ function buildMenu(){
   });
   gnb.addEventListener('mouseleave', () => gnb.classList.remove('shut'));
 }
+// VesselFinder 무료 지도 (화면을 처음 열 때만 불러옴)
+function loadOceanMap(){
+  const f = document.getElementById('oceanMap');
+  if(f.src) return;
+  const q = new URLSearchParams({ zoom:'9', lat:'undefined', lon:'undefined', width:'100%', height:'560',
+    names:'true', imo:'9655793', track:'true', fleet:'false', fleet_name:'false',
+    fleet_hide_old_positions:'false', clicktoact:'false', store_pos:'false',
+    ra: location.origin + location.pathname });
+  f.src = 'https://www.vesselfinder.com/aismap?' + q.toString();
+}
 function route(){
   const p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   document.querySelectorAll('.view').forEach(v => v.hidden = true);
@@ -650,6 +706,7 @@ function route(){
       document.getElementById('view-company').hidden = false;
     } else if(un.view){
       document.getElementById(un.view).hidden = false;
+      if(un.view === 'view-ocean') loadOceanMap();
     } else {
       document.getElementById('soonIco').innerHTML = ICONS[un.icon];
       document.getElementById('soonTitle').textContent = un.name;
