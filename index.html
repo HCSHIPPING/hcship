@@ -48,7 +48,7 @@
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
 }
 *{box-sizing:border-box}
-html,body{overflow-x:hidden}
+html,body{overflow-x:clip}
 .en{font-family:"Montserrat","Pretendard Variable",sans-serif;letter-spacing:.02em}
 /* 바다 배경 (로그인 · 메인 · 페이지 머리) */
 .sea{position:relative;color:#fff;background:
@@ -75,33 +75,153 @@ html,body{overflow-x:hidden}
 .lock-box button:disabled{opacity:.6;cursor:default}
 .remember{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
 .lock-msg{min-height:1.4em;font-size:13px;color:var(--hull)}
-/* 상단 바 (전폭 남색) */
-.topbar{display:flex;align-items:center;gap:14px;margin:0 calc(50% - 50vw) 0;padding:12px max(16px, calc(50vw - 624px));background:var(--sea-1);color:#fff;position:sticky;top:0;z-index:20;border-bottom:3px solid var(--hull)}
-.crumbs{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0 0 0 14px;font-size:13px;color:rgba(255,255,255,.6);flex:1;min-width:0;border-left:1px solid rgba(255,255,255,.18)}
-.crumbs:empty{border:0}
-.crumbs li+li::before{content:"›";margin-right:4px;opacity:.5}
-.crumbs a{color:rgba(255,255,255,.7);text-decoration:none} .crumbs a:hover{color:#fff}
+/* ===== 상단 메뉴 (흰 헤더 + 마우스를 올리면 전체 하위메뉴가 펼쳐짐) ===== */
+.bleed{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding-left:max(16px, calc(50vw - 624px));padding-right:max(16px, calc(50vw - 624px))}
+.gnb{position:sticky;top:0;z-index:30;background:var(--panel);color:var(--ink);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(6,24,46,.05)}
+.gnb-in{display:flex;align-items:stretch;height:76px}
+.gnb .mark{align-self:center;margin-right:auto}
+.gnb .mark .nm{color:var(--ink)}
+.menu{display:flex;align-items:stretch}
+.menu .m{position:relative;width:170px}
+.menu .m1{display:flex;align-items:center;justify-content:center;height:100%;font-size:16px;font-weight:700;color:var(--ink);text-decoration:none;position:relative}
+.menu .m1::after{content:"";position:absolute;left:50%;top:16px;width:5px;height:5px;border-radius:50%;background:var(--hull);transform:translateX(-50%) scale(0);transition:transform .2s}
+.menu .m.on .m1,.menu .m:hover .m1{color:var(--hull)}
+.menu .m.on .m1::after,.menu .m:hover .m1::after{transform:translateX(-50%) scale(1)}
+.menu .sub{position:absolute;z-index:2;left:0;right:0;top:100%;list-style:none;margin:0;padding:22px 0 26px;text-align:center;opacity:0;visibility:hidden;transition:opacity .2s}
+.menu .sub a{display:block;padding:5px 8px;font-size:13.5px;color:var(--muted);text-decoration:none;line-height:1.35}
+.menu .sub a:hover{color:var(--hull);text-decoration:underline}
+.menu .sub a.on{color:var(--ink);font-weight:700}
+.mega-bg{position:absolute;left:0;right:0;top:100%;height:0;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 14px 24px rgba(6,24,46,.08);overflow:hidden;transition:height .25s}
+.mega-bg .deco{position:absolute;left:max(16px, calc(50vw - 624px));bottom:14px;font:800 64px/1 "Montserrat",sans-serif;color:var(--line);letter-spacing:.04em;pointer-events:none}
+.gnb.open .mega-bg{height:200px}
+.gnb.open .menu .sub{opacity:1;visibility:visible}
+@media (hover:hover) and (min-width:1001px){
+  .gnb:not(.shut):hover .mega-bg,.gnb:focus-within .mega-bg{height:200px}
+  .gnb:not(.shut):hover .menu .sub,.gnb:focus-within .menu .sub{opacity:1;visibility:visible}
+}
+.util{display:flex;align-items:stretch;margin-left:18px}
+.lockbtn{font:inherit;font-size:13px;font-weight:700;border:0;padding:0 22px;white-space:nowrap;background:var(--sea-2);color:#fff;cursor:pointer;display:flex;align-items:center;gap:6px}
+.lockbtn:hover{background:var(--sea-3)}
+.burger{width:76px;border:0;background:var(--sea-1);color:#fff;cursor:pointer;display:grid;place-items:center}
+.burger i,.burger i::before,.burger i::after{display:block;width:22px;height:2px;background:currentColor;position:relative;transition:transform .2s,background .2s}
+.burger i::before,.burger i::after{content:"";position:absolute;left:0}
+.burger i::before{top:-7px} .burger i::after{top:7px;width:14px}
+.gnb.open .burger i{background:transparent}
+.gnb.open .burger i::before{transform:translateY(7px) rotate(45deg)}
+.gnb.open .burger i::after{width:22px;transform:translateY(-7px) rotate(-45deg)}
+@media (max-width:1000px){
+  .gnb-in{height:64px}
+  .menu{position:absolute;left:0;right:0;top:100%;flex-direction:column;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 18px 30px rgba(6,24,46,.18);max-height:calc(100vh - 64px);overflow:auto;padding:6px max(16px, calc(50vw - 624px)) 18px;display:none}
+  .gnb.open .menu{display:flex}
+  .menu .m{width:auto;border-bottom:1px solid var(--line)}
+  .menu .m1{justify-content:flex-start;padding:14px 0;font-size:16px}
+  .menu .m1::after{display:none}
+  .menu .sub{position:static;opacity:1;visibility:visible;text-align:left;padding:0 0 12px}
+  .menu .sub a{padding:6px 12px}
+  .mega-bg{display:none}
+  .lockbtn{padding:0 14px} .burger{width:64px}
+  .gnb .mark .nm{font-size:13px}
+}
+/* ===== 메인 비주얼 (전체 화면 슬라이드, 영상 없음) ===== */
+.mv{position:relative;height:calc(100vh - 76px);min-height:520px;max-height:900px;color:#fff;overflow:hidden}
+.mv .slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;display:flex;align-items:center}
+.mv .slide.on{opacity:1}
+.mv .s1{background:radial-gradient(90% 70% at 78% 18%,rgba(120,180,255,.35),transparent 60%),linear-gradient(180deg,#123f73 0%,#0a2a4f 50%,#04152b 100%)}
+.mv .s2{background:radial-gradient(80% 60% at 20% 15%,rgba(255,150,110,.35),transparent 60%),linear-gradient(180deg,#24456e 0%,#13304f 55%,#071a30 100%)}
+.mv .s3{background:radial-gradient(70% 60% at 70% 10%,rgba(160,210,255,.25),transparent 60%),linear-gradient(180deg,#071a33 0%,#04152b 60%,#020b18 100%)}
+.mv .txt{position:relative;z-index:2;max-width:620px;transform:translateY(24px);transition:transform 1.2s ease}
+.mv .slide.on .txt{transform:none}
+.mv .txt::before{content:"";display:block;width:44px;height:2px;background:#fff;margin-bottom:26px}
+.mv .big{font:800 clamp(32px,5vw,64px)/1.08 "Montserrat",sans-serif;letter-spacing:.01em;text-transform:uppercase;margin:0}
+.mv .big .red{color:#ff5a5f}
+.mv .txt p{margin:18px 0 0;font-size:clamp(14px,1.4vw,17px);opacity:.85}
+.mv .ship{position:absolute;z-index:1;right:max(16px, calc(50vw - 640px));bottom:13%;width:min(54vw,680px);height:auto;filter:drop-shadow(0 22px 30px rgba(0,0,0,.4));animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-.4deg)}}
+.mv .sea-line{position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.25));pointer-events:none}
+.mv .ctrl{position:absolute;z-index:3;left:max(16px, calc(50vw - 624px));bottom:42px;display:flex;align-items:center;gap:10px}
+.mv .ctrl button{border:0;cursor:pointer;background:transparent;color:#fff;padding:0}
+.mv .dot{width:12px;height:12px;border-radius:999px;border:2px solid rgba(255,255,255,.8)!important;transition:width .3s,background .3s}
+.mv .dot.on{width:56px;background:#fff!important}
+.mv .pause{font-size:15px;width:24px;opacity:.9}
+.mv .scroll{position:absolute;z-index:3;left:50%;bottom:30px;transform:translateX(-50%);font:700 11px/1 "Montserrat",sans-serif;letter-spacing:.2em;opacity:.7;text-align:center}
+.mv .scroll::after{content:"";display:block;width:1px;height:34px;background:#fff;margin:10px auto 0;animation:drop 1.8s infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media (max-width:760px){
+  .mv{height:auto;min-height:0;aspect-ratio:auto}
+  .mv .slide{position:relative;display:none;padding-top:64px;padding-bottom:220px}
+  .mv .slide.on{display:flex}
+  .mv .ship{width:88vw;bottom:70px;right:6vw}
+  .mv .scroll{display:none}
+  .mv .ctrl{bottom:24px}
+}
+/* ===== 메인 섹션 공통 (라벨 + 큰 영문 제목 + 한글 설명) ===== */
+.sec{padding:90px 0 20px;text-align:center}
+.sec .lbl{display:inline-block;font-size:12.5px;font-weight:700;color:#fff;background:var(--hull);padding:4px 14px;border-radius:4px}
+.sec .ttl{font:700 clamp(30px,4vw,46px)/1.15 "Montserrat",sans-serif;margin:14px 0 10px;color:var(--ink)}
+.sec .dsc{color:var(--muted);font-size:15px;margin:0 0 40px}
+/* 업무 카드 (세로형) */
+.biz{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:18px;text-align:left}
+.bz{position:relative;display:block;height:380px;border-radius:6px;overflow:hidden;color:#fff;text-decoration:none;isolation:isolate;box-shadow:var(--shadow)}
+.bz .bg{position:absolute;inset:0;z-index:-2;transition:transform .6s ease;background:var(--g)}
+.bz .bg svg{position:absolute;right:-12%;bottom:-6%;width:88%;height:auto;color:rgba(255,255,255,.16)}
+.bz::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(4,21,43,.15) 30%,rgba(4,21,43,.75));transition:background .3s}
+.bz:hover .bg{transform:scale(1.07)}
+.bz:hover::after{background:rgba(10,42,79,.88)}
+.bz .co{position:absolute;left:22px;top:22px;font-size:12px;font-weight:600;opacity:.85}
+.bz .nm{position:absolute;left:22px;right:22px;top:50%;transform:translateY(-50%);text-align:center;font-size:21px;font-weight:800;line-height:1.3;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.bz .nm small{display:block;font:700 11px/1.3 "Montserrat",sans-serif;letter-spacing:.16em;opacity:.75;margin-top:8px;text-transform:uppercase}
+.bz .more{position:absolute;left:0;right:0;bottom:28px;text-align:center;font:700 12px/1 "Montserrat",sans-serif;letter-spacing:.14em;opacity:0;transform:translateY(10px);transition:.3s}
+.bz .more::before{content:"+";display:block;font-size:26px;font-weight:400;margin-bottom:8px}
+.bz:hover .more{opacity:1;transform:none}
+.bz .badge{position:absolute;right:16px;top:18px;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(4px)}
+.bz .badge.live{background:#0e8a5f}
+.bz .badge.live::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#7dffc4;margin-right:6px;vertical-align:1px;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.2}}
+@media (max-width:1100px){ .biz{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:640px){ .biz{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .bz{height:200px} .bz .nm{font-size:16px} .bz .more,.bz .co{display:none} .bz .badge{right:10px;top:10px} }
+@media (max-width:420px){ .gnb .mark .nm small{display:none} .gnb .mark .nm{font-size:12px;letter-spacing:.03em} }
+/* Quick Service */
+.quick{display:flex;align-items:center;gap:28px;margin:70px 0 10px;padding:34px 40px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.quick .qt{font:800 26px/1.05 "Montserrat",sans-serif;color:var(--sea-2);flex:none}
+.quick .qt span{display:block;color:var(--hull)}
+:root[data-theme="dark"] .quick .qt{color:var(--ink)}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .quick .qt{color:var(--ink)} }
+.quick ul{display:flex;flex:1;justify-content:space-around;list-style:none;margin:0;padding:0;flex-wrap:wrap;gap:16px}
+.quick a{display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:600;min-width:110px}
+.quick .qi{position:relative;display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--accent-soft);color:var(--accent);transition:background .2s,color .2s,transform .2s}
+.quick .qi svg{width:32px;height:32px}
+.quick .qi b{position:absolute;right:-6px;top:-4px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:var(--hull);color:#fff;font:800 13px/26px "Montserrat",sans-serif;text-align:center}
+.quick a:hover .qi{background:var(--sea-2);color:#fff;transform:translateY(-3px)}
+@media (max-width:760px){ .quick{flex-direction:column;padding:26px 0} .quick ul{width:100%} .quick a{min-width:90px;font-size:12.5px} }
+/* ===== 서브 페이지: 상단 비주얼 띠 + 탭 + 가운데 제목 ===== */
+.sv{position:relative;height:300px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.sv .wm{position:absolute;right:max(16px, calc(50vw - 640px));bottom:-14px;font:800 clamp(60px,10vw,140px)/1 "Montserrat",sans-serif;color:rgba(255,255,255,.06);letter-spacing:.04em;pointer-events:none;white-space:nowrap}
+.sv .en{font-size:13px;font-weight:700;letter-spacing:.22em;opacity:.7}
+.sv .h{font-size:clamp(26px,3.6vw,40px);font-weight:800;margin:10px 0 6px;letter-spacing:-.02em;position:relative}
+.sv .en,.sv .crumbs{position:relative}
+.crumbs{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;list-style:none;margin:6px 0 30px;padding:0;font-size:12.5px;color:rgba(255,255,255,.65)}
+.crumbs li+li::before{content:"›";margin-right:4px;opacity:.6}
+.crumbs a{color:rgba(255,255,255,.75);text-decoration:none} .crumbs a:hover{color:#fff}
 .crumbs li:last-child{color:#fff;font-weight:600}
-.logout{font:inherit;font-size:12px;padding:4px 12px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:transparent;color:#fff;cursor:pointer;white-space:nowrap}
-.logout:hover{background:rgba(255,255,255,.1)}
-/* 메인 히어로 */
-.home-hero{margin:0 calc(50% - 50vw) 0;padding:56px max(16px, calc(50vw - 624px)) 130px}
-.home-hero .inner{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
-.home-hero .eyebrow{font-size:13px;font-weight:600;opacity:.8}
-.home-hero .slogan{font:800 clamp(30px,4.6vw,54px)/1.05 "Montserrat",sans-serif;letter-spacing:.01em;margin:10px 0 14px;text-transform:uppercase}
-.home-hero .slogan span{display:block}
-.home-hero .slogan .red{color:#ff5a5f}
-.home-hero p{margin:0;font-size:15px;opacity:.85;max-width:440px}
-.home-hero .ship{width:100%;height:auto;filter:drop-shadow(0 18px 24px rgba(0,0,0,.35))}
-.lift{position:relative;z-index:2;margin-top:-86px}
-/* 페이지 머리 (회사 · 업무 · 현황판) */
-.pagehead{margin:0 calc(50% - 50vw) 22px;padding:30px max(16px, calc(50vw - 624px)) 34px}
-.pagehead .inner{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between}
-.pagehead .eyebrow{font-size:12.5px;font-weight:600;opacity:.75;margin-bottom:4px}
-.pagehead h1{color:#fff;font-size:clamp(22px,3vw,30px)}
-.pagehead h1 small{color:rgba(255,255,255,.72)}
-.pagehead .meta{color:rgba(255,255,255,.75)} .pagehead .meta b{color:#fff}
-.pagehead .waves{height:40px}
+.stabs{position:relative;z-index:2;display:flex;justify-content:center;margin:-27px auto 0;max-width:1000px;padding:0;list-style:none;box-shadow:0 10px 24px rgba(6,24,46,.12)}
+.stabs li{flex:1;min-width:0}
+.stabs a{display:flex;align-items:center;justify-content:center;height:54px;padding:0 10px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;border-right:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stabs li:last-child a{border-right:0}
+.stabs a:hover{color:var(--hull)}
+.stabs a.on{background:var(--sea-2);color:#fff}
+.stabs a .dotl{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--s-work);margin-right:7px}
+.stabs a.on .dotl{background:#7dffc4}
+@media (max-width:760px){
+  .sv{height:220px}
+  .stabs{margin:-24px 0 0;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
+  .stabs li{flex:none}
+  .stabs a{height:48px;padding:0 16px;font-size:13px}
+}
+.stitle{text-align:center;margin:56px 0 36px}
+.stitle h3{font-size:clamp(22px,2.8vw,30px);font-weight:800;margin:0;letter-spacing:-.02em}
+.stitle h3::after{content:"";display:block;width:28px;height:2px;background:var(--hull);margin:16px auto 0}
+.stitle p{margin:14px 0 0;color:var(--muted);font-size:14px}
+.stitle .meta{text-align:center;margin-top:10px}
 /* 카드 */
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
 .tile{position:relative;display:flex;flex-direction:column;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;color:var(--ink);text-decoration:none;box-shadow:var(--shadow);transition:transform .18s,box-shadow .18s,border-color .18s;overflow:hidden}
@@ -130,17 +250,6 @@ a.tile:hover .go{transform:translateX(3px)}
 .soon{max-width:600px;display:flex;gap:16px;align-items:flex-start} .soon p{margin:6px 0 12px}
 .back{color:var(--accent);text-decoration:none;font-size:13px;font-weight:600}
 .src{color:var(--muted);font-size:12px;text-align:center} .src a{color:var(--accent)}
-@media (max-width:640px){
-  .topbar{flex-wrap:wrap;row-gap:8px}
-  .topbar .mark{flex:1}
-  .crumbs{order:3;flex-basis:100%;padding:8px 0 0;border-left:0;border-top:1px solid rgba(255,255,255,.12)}
-  .crumbs:empty{display:none}
-}
-@media (max-width:760px){
-  .home-hero{padding-top:36px}
-  .home-hero .inner{grid-template-columns:1fr}
-  .home-hero .ship{max-width:420px;margin:0 auto}
-}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Pretendard Variable","Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1280px;margin:0 auto;padding:0 16px 48px}
 h1{font-size:24px;margin:0;letter-spacing:-.4px}
@@ -255,23 +364,47 @@ footer a{color:var(--accent)}
 </div>
 
 <div class="wrap" hidden>
-  <nav class="topbar">
-    <a href="#/" class="mark" aria-label="HC SHIPPING & JINSUNG PORTAL 메인으로">
-      <span class="hc">HC</span><span class="nm">HC SHIPPING &amp; JINSUNG<small>PORTAL</small></span>
-    </a>
-    <ol class="crumbs" id="crumbs"></ol>
-    <button type="button" id="logout" class="logout" title="이 기기에 저장된 비밀번호를 지우고 잠급니다">잠금</button>
-  </nav>
+  <header class="gnb bleed" id="gnb">
+    <div class="gnb-in">
+      <a href="#/" class="mark" aria-label="HC SHIPPING & JINSUNG PORTAL 메인으로">
+        <span class="hc">HC</span><span class="nm">HC SHIPPING &amp; JINSUNG<small>PORTAL</small></span>
+      </a>
+      <nav class="menu" id="menu" aria-label="전체 메뉴"></nav>
+      <div class="util">
+        <button type="button" id="logout" class="lockbtn" title="이 기기에 저장된 비밀번호를 지우고 잠급니다">잠금</button>
+        <button type="button" id="burger" class="burger" aria-label="전체 메뉴 열기" aria-expanded="false"><i></i></button>
+      </div>
+    </div>
+    <div class="mega-bg" aria-hidden="true"><span class="deco">HC</span></div>
+  </header>
+
+  <!-- 서브 페이지 공통 상단 (회사명 · 위치 · 업무 탭) -->
+  <div id="subTop" hidden>
+    <div class="sv sea bleed">
+      <span class="wm" id="svWm"></span>
+      <div class="en" id="svEn"></div>
+      <div class="h" id="svTitle"></div>
+      <ol class="crumbs" id="crumbs"></ol>
+    </div>
+    <ul class="stabs" id="stabs"></ul>
+  </div>
 
   <!-- 메인 화면 -->
   <div id="view-home" class="view" hidden>
-    <div class="home-hero sea">
-      <div class="inner">
-        <div>
-          <div class="eyebrow">에이치씨해운(주) · 에이치씨진성(주)</div>
-          <h1 class="slogan"><span>HC Shipping</span><span>&amp; Jinsung</span><span class="red">Portal</span></h1>
-          <p>Total Service Shipping Company — 회사를 선택하면 업무별 현황을 한눈에 확인할 수 있습니다.</p>
-        </div>
+    <div class="mv bleed" id="mv">
+      <div class="slide s1 on bleed"><div class="txt">
+        <h1 class="big">Total Service<br>Shipping <span class="red">Company</span></h1>
+        <p>에이치씨해운(주) · 에이치씨진성(주)</p>
+      </div></div>
+      <div class="slide s2 bleed"><div class="txt">
+        <h1 class="big">HC Shipping<br>&amp; Jinsung <span class="red">Portal</span></h1>
+        <p>두 회사의 업무 현황을 한곳에서 확인합니다.</p>
+      </div></div>
+      <div class="slide s3 bleed"><div class="txt">
+        <h1 class="big">Machinery<br>&amp; Hull <span class="red">Cleaning</span></h1>
+        <p>선박의 기관·선체 클리닝부터 조선소, 폐기물 수거까지.</p>
+      </div></div>
+      <div class="sea-line"></div>
         <svg class="ship" viewBox="0 0 520 210" role="img" aria-label="유조선 일러스트">
           <!-- 항적 -->
           <path d="M470 162 C420 170 330 176 220 175 C140 174 70 170 10 162" stroke="rgba(255,255,255,.35)" stroke-width="3" fill="none"/>
@@ -301,35 +434,36 @@ footer a{color:var(--accent)}
           <!-- 선수 물보라 -->
           <path d="M488 158 q10 -6 22 -2 q-8 8 -26 10 z" fill="rgba(255,255,255,.75)"/>
         </svg>
+      <div class="ctrl" id="mvCtrl">
+        <button class="dot on" aria-label="1번 화면"></button><button class="dot" aria-label="2번 화면"></button><button class="dot" aria-label="3번 화면"></button>
+        <button class="pause" id="mvPause" aria-label="일시정지">❚❚</button>
       </div>
-      <svg class="waves"><use href="#waves"/></svg>
+      <div class="scroll">SCROLL</div>
     </div>
-    <div class="tiles lift" id="homeTiles"></div>
+
+    <div class="sec">
+      <span class="lbl">업무 영역</span>
+      <div class="ttl">Business</div>
+      <p class="dsc">에이치씨해운(주) · 에이치씨진성(주)의 업무를 선택하세요.</p>
+      <div class="biz" id="homeTiles"></div>
+    </div>
+
+    <div class="quick">
+      <div class="qt">Quick<span>Service</span></div>
+      <ul id="quick"></ul>
+    </div>
   </div>
 
   <!-- 회사 화면 -->
   <div id="view-company" class="view" hidden>
-    <div class="pagehead sea">
-      <div class="inner"><div>
-        <div class="eyebrow en" id="companyEn"></div>
-        <h1 id="companyTitle"></h1>
-        <h1><small>업무를 선택하세요.</small></h1>
-      </div></div>
-      <svg class="waves"><use href="#waves"/></svg>
-    </div>
-    <div class="tiles" id="unitTiles"></div>
+    <div class="stitle"><h3 id="companyTitle"></h3><p>업무를 선택하세요.</p></div>
+    <div class="biz" id="unitTiles"></div>
   </div>
 
   <!-- 준비 중인 업무 -->
   <div id="view-soon" class="view" hidden>
-    <div class="pagehead sea">
-      <div class="inner"><div>
-        <div class="eyebrow" id="soonBrand"></div>
-        <h1 id="soonTitle"></h1>
-      </div></div>
-      <svg class="waves"><use href="#waves"/></svg>
-    </div>
-    <section class="soon">
+    <div class="stitle"><h3 id="soonTitle"></h3></div>
+    <section class="soon" style="margin:0 auto 40px">
       <span class="ico" id="soonIco"></span>
       <div>
         <b>준비 중인 업무입니다.</b>
@@ -341,26 +475,20 @@ footer a{color:var(--accent)}
 
   <!-- 에이치씨해운(주) > CLS KOREA호 업무 -->
   <div id="view-cls" class="view" hidden>
-  <div class="pagehead sea">
-    <div class="inner">
-      <div>
-        <div class="eyebrow">에이치씨해운(주) · CLS KOREA호 업무</div>
-        <h1>SINOKOR 선대 현황
-          <small>SINOKOR(SKR) 선대 접안·본선작업 현황 · 부산 신선대·감만 터미널(BPTC) 기준</small></h1>
-      </div>
-      <div class="meta">데이터 갱신 <b id="updated">-</b><br>조회기간 <span id="period">-</span></div>
-    </div>
-    <svg class="waves"><use href="#waves"/></svg>
+  <div class="stitle">
+    <h3>SINOKOR 선대 현황</h3>
+    <p>SINOKOR(SKR) 선대 접안·본선작업 현황 · 부산 신선대·감만 터미널(BPTC) 기준</p>
+    <div class="meta">데이터 갱신 <b id="updated">-</b> · 조회기간 <span id="period">-</span></div>
   </div>
 
   <div class="kpis" id="kpis"></div>
 
-  <section>
+  <section id="sec-now">
     <h2>지금 접안 중 · 본선 작업현황 <span class="cnt" id="nowCnt"></span></h2>
     <div class="cards" id="nowCards"></div>
   </section>
 
-  <section>
+  <section id="sec-tl">
     <h2>선석 타임라인 <span class="cnt">어제 ~ 7일 후 · 막대에 마우스를 올리면 상세</span></h2>
     <div class="tl-scroll"><div class="tl" id="timeline"></div></div>
     <div class="legend">
@@ -372,7 +500,7 @@ footer a{color:var(--accent)}
     </div>
   </section>
 
-  <section>
+  <section id="sec-table">
     <div class="tabs">
       <button class="on" data-tab="calls">항차별 스케줄</button>
       <button data-tab="fleet">선박별 요약</button>
@@ -478,55 +606,122 @@ const ORG = [
 ];
 let CLS_SUMMARY = null;   // startApp 에서 채움
 const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function unitStat(u){
-  if(u.id === 'cls-korea' && CLS_SUMMARY)
-    return `<div class="stat"><div><b>${CLS_SUMMARY.working}</b>지금 접안 중</div><div><b>${CLS_SUMMARY.in24}</b>24시간 내 입항</div><div><b>${CLS_SUMMARY.in7}</b>7일 내 입항</div></div>`;
-  return '';
+// 업무 카드 배경 (사진 대신 바다·조선소 색감의 그라데이션)
+const CARD_BG = {
+  'ocean-ace-11':  'linear-gradient(160deg,#2a5d93 0%,#0f2f57 55%,#06172d 100%)',
+  'cls-korea':     'linear-gradient(160deg,#c8202f 0%,#6d1424 45%,#0a2a4f 100%)',
+  'orient':        'linear-gradient(160deg,#5c7894 0%,#2b4560 55%,#101f33 100%)',
+  'samsung-heavy': 'linear-gradient(160deg,#3c6e8f 0%,#1b3d5c 55%,#0a1a2e 100%)',
+  'waste':         'linear-gradient(160deg,#2f8f6b 0%,#145045 50%,#082423 100%)'
+};
+const bizCard = (co, u, showCo) => `
+  <a class="bz" href="#/${co.id}/${u.id}" style="--g:${CARD_BG[u.id] || CARD_BG.orient}">
+    <span class="bg">${ICONS[u.icon]}</span>
+    ${showCo ? `<span class="co">${escH(co.name)}</span>` : ''}
+    <span class="badge ${u.view?'live':''}">${u.view?'운영 중':'준비 중'}</span>
+    <span class="nm">${escH(u.name)}<small>${escH(u.en)}</small></span>
+    <span class="more">VIEW MORE</span>
+  </a>`;
+function buildMenu(){
+  const links = ORG.map(c => `
+    <div class="m" data-co="${c.id}">
+      <a class="m1" href="#/${c.id}">${escH(c.name)}</a>
+      <ul class="sub">${c.units.map(u => `<li><a data-un="${c.id}/${u.id}" href="#/${c.id}/${u.id}">${escH(u.name)}</a></li>`).join('')}</ul>
+    </div>`).join('') + `
+    <div class="m">
+      <a class="m1" href="#/hcshipping/cls-korea/sec-table">바로가기</a>
+      <ul class="sub">
+        <li><a href="#/hcshipping/cls-korea/sec-now">본선 작업현황</a></li>
+        <li><a href="#/hcshipping/cls-korea/sec-tl">선석 타임라인</a></li>
+        <li><a href="#/hcshipping/cls-korea/sec-table">항차별 스케줄</a></li>
+        <li><a href="https://info.bptc.co.kr/content/index.jsp" target="_blank" rel="noopener">BPTC 사이트 ↗</a></li>
+      </ul>
+    </div>`;
+  document.getElementById('menu').innerHTML = links;
+  const gnb = document.getElementById('gnb'), burger = document.getElementById('burger');
+  const setOpen = on => { gnb.classList.toggle('open', on); burger.setAttribute('aria-expanded', on); };
+  burger.addEventListener('click', () => setOpen(!gnb.classList.contains('open')));
+  // 메뉴를 누르면 펼쳐진 메뉴를 닫고, 마우스가 나갈 때까지 다시 펼치지 않음
+  gnb.addEventListener('click', e => {
+    if(e.target.closest('.menu a, .mark')){ setOpen(false); gnb.classList.add('shut'); document.activeElement?.blur(); }
+  });
+  gnb.addEventListener('mouseleave', () => gnb.classList.remove('shut'));
+}
+function buildQuick(){
+  const s = CLS_SUMMARY || {working:'-', in24:'-', in7:'-'};
+  const q = [
+    ['sec-now', '지금 접안 중', s.working, svgI('<path d="M4 24h24"/><path d="M7 24V12h5v12"/><path d="M15 24v-8h11v8"/><path d="M9.5 12V6"/>')],
+    ['sec-tl', '24시간 내 입항', s.in24, svgI('<circle cx="16" cy="16" r="11"/><path d="M16 9v7l5 3"/>')],
+    ['sec-table', '7일 내 입항', s.in7, svgI('<rect x="5" y="7" width="22" height="20" rx="2"/><path d="M5 13h22M11 4v6M21 4v6"/>')],
+    ['sec-tl', '선석 타임라인', '', svgI('<path d="M5 8h12M9 16h16M5 24h10"/>')],
+    ['sec-table', '항차별 스케줄', '', svgI('<rect x="5" y="5" width="22" height="22" rx="2"/><path d="M5 12h22M12 12v15"/>')]
+  ];
+  document.getElementById('quick').innerHTML = q.map(([sec, t, n, ic]) => `
+    <li><a href="#/hcshipping/cls-korea/${sec}"><span class="qi">${ic}${n!=='' ? `<b>${n}</b>` : ''}</span>${t}</a></li>`).join('');
+}
+let mvTimer = null;
+function initSlider(){
+  const slides = [...document.querySelectorAll('#mv .slide')], dots = [...document.querySelectorAll('#mv .dot')];
+  const pauseBtn = document.getElementById('mvPause');
+  let i = 0, playing = true;
+  const go = n => { i = (n + slides.length) % slides.length;
+    slides.forEach((s, k) => s.classList.toggle('on', k === i)); dots.forEach((d, k) => d.classList.toggle('on', k === i)); };
+  const play = () => { clearInterval(mvTimer); if(playing) mvTimer = setInterval(() => go(i + 1), 6000); };
+  dots.forEach((d, k) => d.addEventListener('click', () => { go(k); play(); }));
+  pauseBtn.addEventListener('click', () => { playing = !playing; pauseBtn.textContent = playing ? '❚❚' : '▶';
+    pauseBtn.setAttribute('aria-label', playing ? '일시정지' : '재생'); play(); });
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ playing = false; pauseBtn.textContent = '▶'; }
+  play();
 }
 function route(){
   const p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   document.querySelectorAll('.view').forEach(v => v.hidden = true);
-  const crumbs = [];
   const co = ORG.find(c => c.id === p[0]);
   const un = co && co.units.find(u => u.id === p[1]);
+  const sub = document.getElementById('subTop');
+  // 상단 메뉴 현재 위치 표시
+  document.querySelectorAll('#menu .m').forEach(m => m.classList.toggle('on', !!co && m.dataset.co === co.id));
+  document.querySelectorAll('#menu .sub a[data-un]').forEach(a => a.classList.toggle('on', !!un && a.dataset.un === `${co.id}/${un.id}`));
   if(!co){
-    document.getElementById('homeTiles').innerHTML = ORG.map(c => `
-      <a class="tile" href="#/${c.id}">
-        <div class="top"><span class="ico">${ICONS[c.icon]}</span>
-          <div class="t">${escH(c.name)}<small>${escH(c.en)}</small></div><span class="go">→</span></div>
-        <div class="chips">${c.units.map(u => `<span class="chip ${u.view?'live':''}">${escH(u.name)}</span>`).join('')}</div>
-        ${c.units.map(unitStat).join('')}
-      </a>`).join('');
+    sub.hidden = true;
+    document.getElementById('homeTiles').innerHTML = ORG.flatMap(c => c.units.map(u => bizCard(c, u, true))).join('');
+    buildQuick();
     document.getElementById('view-home').hidden = false;
-  } else if(!un){
-    crumbs.push([co.name]);
-    document.getElementById('companyEn').textContent = co.en;
-    document.getElementById('companyTitle').textContent = co.name;
-    document.getElementById('unitTiles').innerHTML = co.units.map(u => `
-      <a class="tile ${u.view?'':'off'}" href="#/${co.id}/${u.id}">
-        <div class="top"><span class="ico">${ICONS[u.icon]}</span>
-          <div class="t">${escH(u.name)}<small>${escH(u.en)}</small></div>
-          <span class="tag ${u.view?'live':''}">${u.view?'운영 중':'준비 중'}</span></div>
-        ${u.desc? `<div class="d">${escH(u.desc)}</div>`:''}
-        ${unitStat(u)}
-      </a>`).join('');
-    document.getElementById('view-company').hidden = false;
   } else {
-    crumbs.push([co.name, `#/${co.id}`], [un.name]);
-    if(un.view){ document.getElementById(un.view).hidden = false; }
-    else {
+    sub.hidden = false;
+    document.getElementById('svWm').textContent = co.en;
+    document.getElementById('svEn').textContent = co.en;
+    document.getElementById('svTitle').textContent = co.name;
+    const crumbs = [['HOME', '#/'], [co.name, un ? `#/${co.id}` : '']].concat(un ? [[un.name, '']] : []);
+    document.getElementById('crumbs').innerHTML = crumbs.map(([t, h]) => `<li>${h? `<a href="${h}">${escH(t)}</a>` : escH(t)}</li>`).join('');
+    document.getElementById('stabs').innerHTML =
+      `<li><a href="#/${co.id}" class="${un?'':'on'}">전체 업무</a></li>` +
+      co.units.map(u => `<li><a href="#/${co.id}/${u.id}" class="${un && un.id===u.id?'on':''}">${u.view?'<span class="dotl"></span>':''}${escH(u.name)}</a></li>`).join('');
+    const tabs = document.getElementById('stabs'), onTab = tabs.querySelector('a.on');
+    if(onTab) tabs.scrollLeft = onTab.offsetLeft - (tabs.clientWidth - onTab.offsetWidth) / 2;
+    if(!un){
+      document.getElementById('companyTitle').textContent = co.name;
+      const grid = document.getElementById('unitTiles');
+      grid.style.setProperty('--n', co.units.length);
+      grid.innerHTML = co.units.map(u => bizCard(co, u, false)).join('');
+      document.getElementById('view-company').hidden = false;
+    } else if(un.view){
+      document.getElementById(un.view).hidden = false;
+    } else {
       document.getElementById('soonIco').innerHTML = ICONS[un.icon];
-      document.getElementById('soonBrand').textContent = co.name;
       document.getElementById('soonTitle').textContent = un.name;
       document.getElementById('soonBack').href = `#/${co.id}`;
       document.getElementById('view-soon').hidden = false;
     }
   }
-  document.getElementById('crumbs').innerHTML = crumbs.map(([t, h]) => `<li>${h? `<a href="${h}">${escH(t)}</a>` : escH(t)}</li>`).join('');
   document.title = (un ? un.name + ' · ' : co ? co.name + ' · ' : '') + SITE;
-  window.scrollTo(0, 0);
+  const target = p[2] && document.getElementById(p[2]);
+  if(target){
+    const top = target.getBoundingClientRect().top + scrollY - document.getElementById('gnb').offsetHeight - 12;
+    window.scrollTo({top, behavior:'smooth'});
+  } else window.scrollTo(0, 0);
 }
-function initPortal(){ window.addEventListener('hashchange', route); route(); }
+function initPortal(){ buildMenu(); initSlider(); window.addEventListener('hashchange', route); route(); }
 
 function startApp(D){
 const H = 3600e3, DAY = 24*H;
