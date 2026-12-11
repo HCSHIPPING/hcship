@@ -1,4 +1,4 @@
-# HC Port Watch
+# HC SHIPPING & JINSUNG PORTAL
 
 에이치씨해운(주) · 에이치씨진성(주) 업무 효율화를 위한 내부 업무 현황 포털 (비밀번호 보호).
 

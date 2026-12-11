@@ -3,93 +3,165 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HC Port Watch</title>
+<title>HC SHIPPING &amp; JINSUNG PORTAL</title>
 <meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
+/* 디자인 기준: 깊은 바다(남색) + 선체 빨강 + 흰 상부구조 */
 :root{
-  --bg:#f6f7f9; --panel:#ffffff; --ink:#15202b; --muted:#5b6673; --line:#e3e7ec;
-  --accent:#0b5cad; --accent-soft:#e6f0fa;
-  --s-work:#0f8a5f; --s-work-soft:#e3f5ec;
-  --s-plan:#0b5cad; --s-plan-soft:#e6f0fa;
-  --s-done:#8a94a0; --s-done-soft:#eef0f3;
+  --bg:#f2f5f9; --panel:#ffffff; --ink:#0b1b2e; --muted:#5a6b80; --line:#dce3ec;
+  --accent:#0f3d75; --accent-soft:#e8eef7;
+  --hull:#c8202f; --hull-soft:#fbe9ea;
+  --sea-1:#04152b; --sea-2:#0a2a4f; --sea-3:#123f73; --foam:#e9f1fb;
+  --s-work:#0e8a5f; --s-work-soft:#e2f4ec;
+  --s-plan:#1f5fae; --s-plan-soft:#e6eefa;
+  --s-done:#8592a3; --s-done-soft:#edf0f4;
   --s-wait:#b46900; --s-wait-soft:#fdf1df;
-  --now:#d33b3b;
+  --now:#c8202f;
+  --shadow:0 1px 2px rgba(6,24,46,.06),0 6px 20px rgba(6,24,46,.06);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0f141a; --panel:#161d25; --ink:#e6ebf0; --muted:#94a0ad; --line:#26313c;
-    --accent:#5aa6f0; --accent-soft:#16283b;
-    --s-work:#3cc48f; --s-work-soft:#123026;
-    --s-plan:#5aa6f0; --s-plan-soft:#16283b;
-    --s-done:#6b7684; --s-done-soft:#1f2730;
+    --bg:#061325; --panel:#0c1f38; --ink:#e8eef6; --muted:#8fa3bb; --line:#1c3352;
+    --accent:#7fb2ff; --accent-soft:#12294a;
+    --hull:#ff6b5e; --hull-soft:#3a1519;
+    --s-work:#3cc48f; --s-work-soft:#0f2e26;
+    --s-plan:#7fb2ff; --s-plan-soft:#12294a;
+    --s-done:#6f8197; --s-done-soft:#14263f;
     --s-wait:#e2a03f; --s-wait-soft:#33260f;
-    --now:#ff6b6b;
+    --now:#ff6b5e;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0f141a; --panel:#161d25; --ink:#e6ebf0; --muted:#94a0ad; --line:#26313c;
-  --accent:#5aa6f0; --accent-soft:#16283b;
-  --s-work:#3cc48f; --s-work-soft:#123026;
-  --s-plan:#5aa6f0; --s-plan-soft:#16283b;
-  --s-done:#6b7684; --s-done-soft:#1f2730;
+  --bg:#061325; --panel:#0c1f38; --ink:#e8eef6; --muted:#8fa3bb; --line:#1c3352;
+  --accent:#7fb2ff; --accent-soft:#12294a;
+  --hull:#ff6b5e; --hull-soft:#3a1519;
+  --s-work:#3cc48f; --s-work-soft:#0f2e26;
+  --s-plan:#7fb2ff; --s-plan-soft:#12294a;
+  --s-done:#6f8197; --s-done-soft:#14263f;
   --s-wait:#e2a03f; --s-wait-soft:#33260f;
-  --now:#ff6b6b;
+  --now:#ff6b5e;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
 }
 *{box-sizing:border-box}
+html,body{overflow-x:hidden}
+.en{font-family:"Montserrat","Pretendard Variable",sans-serif;letter-spacing:.02em}
+/* 바다 배경 (로그인 · 메인 · 페이지 머리) */
+.sea{position:relative;color:#fff;background:
+  radial-gradient(120% 80% at 80% 10%, rgba(80,150,230,.35), transparent 60%),
+  linear-gradient(180deg,var(--sea-3) 0%,var(--sea-2) 45%,var(--sea-1) 100%);overflow:hidden}
+.sea .waves{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:90px;pointer-events:none}
+.mark{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit}
+.mark .hc{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;background:var(--hull);color:#fff;font:800 13px/1 "Montserrat",sans-serif;letter-spacing:.02em;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+.mark .nm{font:800 15px/1 "Montserrat",sans-serif;letter-spacing:.06em}
+.mark .nm small{display:block;font:600 9.5px/1.2 "Montserrat",sans-serif;letter-spacing:.16em;opacity:.7;margin-top:3px}
 [hidden]{display:none!important}
-.lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
-.lock-box{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:28px 24px;display:flex;flex-direction:column;gap:10px}
-.lock-box h1{margin-bottom:2px}
+/* 로그인 */
+.lock{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:32px 16px 120px}
+.lock-intro{text-align:center;position:relative;z-index:1}
+.lock-intro .tagline{font:700 13px/1.4 "Montserrat",sans-serif;letter-spacing:.22em;opacity:.75;margin-top:14px}
+.lock-intro .big{font:800 clamp(28px,6vw,44px)/1.05 "Montserrat",sans-serif;letter-spacing:.02em;margin-top:6px}
+.lock-box{position:relative;z-index:1;width:100%;max-width:380px;background:var(--panel);color:var(--ink);border-radius:14px;padding:26px 24px 22px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.35);border-top:4px solid var(--hull)}
+.lock-box h2{font-size:17px;margin:0}
 .lock-box p{margin:0 0 6px;font-size:13px}
-.lock-box input[type=password]{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-.lock-box button{font:inherit;font-weight:600;padding:10px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}
+.lock-box input[type=password]{font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+.lock-box input[type=password]:focus{outline:2px solid var(--accent);outline-offset:1px}
+.lock-box button{font:inherit;font-weight:700;padding:11px;border:0;border-radius:9px;background:var(--sea-2);color:#fff;cursor:pointer;letter-spacing:.02em}
+.lock-box button:hover{background:var(--sea-3)}
 .lock-box button:disabled{opacity:.6;cursor:default}
 .remember{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
-.lock-msg{min-height:1.4em;font-size:13px;color:var(--now)}
-/* portal */
-.topbar{display:flex;align-items:center;gap:12px;padding:4px 0 14px;margin-bottom:18px;border-bottom:1px solid var(--line)}
-.logo{font-weight:800;font-size:16px;color:var(--ink);text-decoration:none;letter-spacing:-.2px;white-space:nowrap}
-.crumbs{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0;font-size:13px;color:var(--muted);flex:1;min-width:0}
-.crumbs li::before{content:"›";margin-right:4px;color:var(--line)}
-.crumbs a{color:var(--muted);text-decoration:none} .crumbs a:hover{color:var(--accent)}
-.crumbs li:last-child{color:var(--ink);font-weight:600}
-.hero{margin:6px 0 18px}
-.hero p{margin:4px 0 0}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
-.tile{display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
-a.tile:hover{border-color:var(--accent);transform:translateY(-1px)}
-.tile .t{font-size:18px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.tile .t::after{content:"→";color:var(--accent);font-weight:400}
-.tile.off{opacity:.75} .tile.off .t::after{content:""}
+.lock-msg{min-height:1.4em;font-size:13px;color:var(--hull)}
+/* 상단 바 (전폭 남색) */
+.topbar{display:flex;align-items:center;gap:14px;margin:0 calc(50% - 50vw) 0;padding:12px max(16px, calc(50vw - 624px));background:var(--sea-1);color:#fff;position:sticky;top:0;z-index:20;border-bottom:3px solid var(--hull)}
+.crumbs{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0 0 0 14px;font-size:13px;color:rgba(255,255,255,.6);flex:1;min-width:0;border-left:1px solid rgba(255,255,255,.18)}
+.crumbs:empty{border:0}
+.crumbs li+li::before{content:"›";margin-right:4px;opacity:.5}
+.crumbs a{color:rgba(255,255,255,.7);text-decoration:none} .crumbs a:hover{color:#fff}
+.crumbs li:last-child{color:#fff;font-weight:600}
+.logout{font:inherit;font-size:12px;padding:4px 12px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:transparent;color:#fff;cursor:pointer;white-space:nowrap}
+.logout:hover{background:rgba(255,255,255,.1)}
+/* 메인 히어로 */
+.home-hero{margin:0 calc(50% - 50vw) 0;padding:56px max(16px, calc(50vw - 624px)) 130px}
+.home-hero .inner{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.home-hero .eyebrow{font-size:13px;font-weight:600;opacity:.8}
+.home-hero .slogan{font:800 clamp(30px,4.6vw,54px)/1.05 "Montserrat",sans-serif;letter-spacing:.01em;margin:10px 0 14px;text-transform:uppercase}
+.home-hero .slogan span{display:block}
+.home-hero .slogan .red{color:#ff5a5f}
+.home-hero p{margin:0;font-size:15px;opacity:.85;max-width:440px}
+.home-hero .ship{width:100%;height:auto;filter:drop-shadow(0 18px 24px rgba(0,0,0,.35))}
+.lift{position:relative;z-index:2;margin-top:-86px}
+/* 페이지 머리 (회사 · 업무 · 현황판) */
+.pagehead{margin:0 calc(50% - 50vw) 22px;padding:30px max(16px, calc(50vw - 624px)) 34px}
+.pagehead .inner{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between}
+.pagehead .eyebrow{font-size:12.5px;font-weight:600;opacity:.75;margin-bottom:4px}
+.pagehead h1{color:#fff;font-size:clamp(22px,3vw,30px)}
+.pagehead h1 small{color:rgba(255,255,255,.72)}
+.pagehead .meta{color:rgba(255,255,255,.75)} .pagehead .meta b{color:#fff}
+.pagehead .waves{height:40px}
+/* 카드 */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.tile{position:relative;display:flex;flex-direction:column;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;color:var(--ink);text-decoration:none;box-shadow:var(--shadow);transition:transform .18s,box-shadow .18s,border-color .18s;overflow:hidden}
+.tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--hull);transform:scaleY(0);transform-origin:bottom;transition:transform .2s}
+a.tile:hover{transform:translateY(-2px);border-color:var(--accent)}
+a.tile:hover::before{transform:scaleY(1)}
+.tile .top{display:flex;align-items:center;gap:14px}
+.ico{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--accent-soft);color:var(--accent)}
+.ico svg{width:30px;height:30px}
+.tile.off .ico{background:var(--s-done-soft);color:var(--s-done)}
+.tile .t{font-size:18px;font-weight:700;flex:1;min-width:0}
+.tile .t small{display:block;font:700 10.5px/1.3 "Montserrat",sans-serif;letter-spacing:.14em;color:var(--muted);margin-top:3px;text-transform:uppercase}
+.tile .go{color:var(--accent);font-size:20px;transition:transform .18s}
+a.tile:hover .go{transform:translateX(3px)}
+.tile.off{background:color-mix(in srgb,var(--panel) 70%,var(--bg))}
 .tile .d{color:var(--muted);font-size:13px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font-size:12px;padding:2px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
-.chip.live{background:var(--s-work-soft);border-color:var(--s-work);color:var(--s-work);font-weight:600}
-.tag{font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--s-done-soft);color:var(--s-done);white-space:nowrap}
+.chip{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.chip.live{background:var(--s-work-soft);border-color:transparent;color:var(--s-work);font-weight:600}
+.chip.live::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+.tag{font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--s-done-soft);color:var(--s-done);white-space:nowrap}
 .tag.live{background:var(--s-work-soft);color:var(--s-work)}
-.stat{font-size:13px;color:var(--muted)} .stat b{color:var(--ink);font-size:15px}
-.soon{max-width:560px} .soon p{margin:6px 0 12px}
-.back{color:var(--accent);text-decoration:none;font-size:13px}
+.stat{display:flex;gap:18px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.stat b{display:block;color:var(--ink);font:800 22px/1.1 "Montserrat",sans-serif}
+.stat b.red{color:var(--hull)}
+.soon{max-width:600px;display:flex;gap:16px;align-items:flex-start} .soon p{margin:6px 0 12px}
+.back{color:var(--accent);text-decoration:none;font-size:13px;font-weight:600}
 .src{color:var(--muted);font-size:12px;text-align:center} .src a{color:var(--accent)}
-.logout{font:inherit;font-size:12px;padding:2px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--muted);cursor:pointer}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
-.wrap{max-width:1280px;margin:0 auto;padding:20px 16px 48px}
-header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
-h1{font-size:24px;margin:0;letter-spacing:-.3px}
+@media (max-width:640px){
+  .topbar{flex-wrap:wrap;row-gap:8px}
+  .topbar .mark{flex:1}
+  .crumbs{order:3;flex-basis:100%;padding:8px 0 0;border-left:0;border-top:1px solid rgba(255,255,255,.12)}
+  .crumbs:empty{display:none}
+}
+@media (max-width:760px){
+  .home-hero{padding-top:36px}
+  .home-hero .inner{grid-template-columns:1fr}
+  .home-hero .ship{max-width:420px;margin:0 auto}
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Pretendard Variable","Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px 48px}
+h1{font-size:24px;margin:0;letter-spacing:-.4px}
 .brand{font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.2px;margin-bottom:2px}
-h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px}
+h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:4px;letter-spacing:0}
 .meta{color:var(--muted);font-size:12.5px;text-align:right}
 .meta b{color:var(--ink);font-weight:600}
-h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--hull)}
 h2 .cnt{font-weight:400;color:var(--muted);font-size:13px}
-section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.kpi .l{color:var(--muted);font-size:12.5px}
-.kpi .v{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);overflow:hidden}
+.kpi::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--accent)}
+.kpi:first-child::after{background:var(--s-work)}
+.kpi .l{color:var(--muted);font-size:12.5px;font-weight:500}
+.kpi .v{font:800 32px/1.15 "Montserrat",sans-serif;font-variant-numeric:tabular-nums;margin-top:4px;color:var(--accent)}
+.kpi:first-child .v{color:var(--s-work)}
 .kpi .s{color:var(--muted);font-size:12px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.card{border:1px solid var(--line);border-left:4px solid var(--s-work);border-radius:8px;padding:12px 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-left:4px solid var(--s-work);border-radius:10px;padding:14px 16px;background:var(--panel)}
 .card.wait{border-left-color:var(--s-wait)}
 .card .vn{font-weight:700;font-size:15px}
 .card .sub{color:var(--muted);font-size:12.5px}
@@ -128,11 +200,11 @@ section{background:var(--panel);border:1px solid var(--line);border-radius:10px;
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
 /* filters + table */
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.filters input,.filters select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.filters input,.filters select{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
 .filters input{flex:1;min-width:180px}
-.tabs{display:flex;gap:4px;margin-bottom:10px}
-.tabs button{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--muted);padding:6px 14px;border-radius:6px;cursor:pointer}
-.tabs button.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);font-weight:600}
+.tabs{display:inline-flex;gap:4px;margin-bottom:12px;padding:4px;border-radius:11px;background:var(--bg);border:1px solid var(--line)}
+.tabs button{font:inherit;border:0;background:transparent;color:var(--muted);padding:6px 16px;border-radius:8px;cursor:pointer;font-weight:600}
+.tabs button.on{background:var(--sea-2);color:#fff}
 .tbl-scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
@@ -148,78 +220,138 @@ tr:hover td{background:var(--accent-soft)}
 .pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:12px;font-size:12.5px}
 .pg{display:flex;flex-wrap:wrap;gap:4px}
 .pg button{font:inherit;min-width:34px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
-.pg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.pg button.on{background:var(--sea-2);border-color:var(--sea-2);color:#fff;font-weight:600}
 .pg button:disabled{opacity:.4;cursor:default}
 .dim{color:var(--muted)}
 footer{color:var(--muted);font-size:12px;text-align:center;margin-top:24px}
 footer a{color:var(--accent)}
-@media (max-width:640px){ h1{font-size:19px} .meta{text-align:left} .kpi .v{font-size:24px} }
+@media (max-width:640px){ h1{font-size:19px} .meta{text-align:left} .kpi .v{font-size:24px} .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .kpi{padding:12px 14px} }
 </style>
 </head>
 <body>
-<div id="lock" class="lock" hidden>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="waves" viewBox="0 0 1440 90" preserveAspectRatio="none">
+    <path d="M0,38 C240,78 480,0 720,30 C960,60 1200,8 1440,40 L1440,90 L0,90 Z" fill="rgba(255,255,255,.07)"/>
+    <path d="M0,58 C260,28 520,88 760,58 C1000,28 1220,70 1440,52 L1440,90 L0,90 Z" style="fill:var(--bg)"/>
+  </symbol>
+</svg>
+
+<div id="lock" class="lock sea" hidden>
+  <div class="lock-intro">
+    <span class="mark"><span class="hc">HC</span></span>
+    <div class="tagline">TOTAL SERVICE SHIPPING COMPANY</div>
+    <div class="big">HC SHIPPING &amp; JINSUNG<br>PORTAL</div>
+  </div>
   <form id="lockForm" class="lock-box" autocomplete="on">
-    <div class="brand">에이치씨해운(주) · 에이치씨진성(주)</div>
-    <h1>HC Port Watch</h1>
-    <p class="dim">내부 업무용 사이트입니다. 비밀번호를 입력해 주세요.</p>
-    <input type="text" name="username" value="HC Port Watch" autocomplete="username" hidden>
+    <h2>로그인</h2>
+    <p class="dim">에이치씨해운(주) · 에이치씨진성(주) 내부 업무용 사이트입니다.</p>
+    <input type="text" name="username" value="HC SHIPPING & JINSUNG PORTAL" autocomplete="username" hidden>
     <input id="pw" type="password" autocomplete="current-password" placeholder="비밀번호" required>
     <label class="remember"><input type="checkbox" id="remember" checked> 이 기기에서 비밀번호 기억하기</label>
     <button type="submit">들어가기</button>
     <div id="lockMsg" class="lock-msg" role="alert"></div>
   </form>
+  <svg class="waves"><use href="#waves"/></svg>
 </div>
 
 <div class="wrap" hidden>
   <nav class="topbar">
-    <a href="#/" class="logo">HC Port Watch</a>
+    <a href="#/" class="mark" aria-label="HC SHIPPING & JINSUNG PORTAL 메인으로">
+      <span class="hc">HC</span><span class="nm">HC SHIPPING &amp; JINSUNG<small>PORTAL</small></span>
+    </a>
     <ol class="crumbs" id="crumbs"></ol>
     <button type="button" id="logout" class="logout" title="이 기기에 저장된 비밀번호를 지우고 잠급니다">잠금</button>
   </nav>
 
   <!-- 메인 화면 -->
   <div id="view-home" class="view" hidden>
-    <div class="hero">
-      <div class="brand">에이치씨해운(주) · 에이치씨진성(주)</div>
-      <h1>업무 현황 포털</h1>
-      <p class="dim">회사를 선택하면 업무별 현황을 확인할 수 있습니다.</p>
+    <div class="home-hero sea">
+      <div class="inner">
+        <div>
+          <div class="eyebrow">에이치씨해운(주) · 에이치씨진성(주)</div>
+          <h1 class="slogan"><span>HC Shipping</span><span>&amp; Jinsung</span><span class="red">Portal</span></h1>
+          <p>Total Service Shipping Company — 회사를 선택하면 업무별 현황을 한눈에 확인할 수 있습니다.</p>
+        </div>
+        <svg class="ship" viewBox="0 0 520 210" role="img" aria-label="유조선 일러스트">
+          <!-- 항적 -->
+          <path d="M470 162 C420 170 330 176 220 175 C140 174 70 170 10 162" stroke="rgba(255,255,255,.35)" stroke-width="3" fill="none"/>
+          <path d="M500 158 C470 172 440 178 400 182" stroke="rgba(255,255,255,.5)" stroke-width="2" fill="none"/>
+          <!-- 선체 -->
+          <path d="M28 112 L478 112 L512 106 L494 156 L50 156 Q32 146 28 112 Z" fill="#0b0f14"/>
+          <path d="M37 142 L499 142 L494 156 L50 156 Q42 150 37 142 Z" fill="#c8202f"/>
+          <path d="M28 112 L478 112 L512 106" stroke="#e9eef4" stroke-width="2" fill="none"/>
+          <text x="410" y="130" fill="#fff" font-family="Montserrat,sans-serif" font-weight="700" font-size="10" letter-spacing="1.5">OCEAN ACE II</text>
+          <!-- 갑판 -->
+          <rect x="120" y="104" width="350" height="8" fill="#2f8f5b"/>
+          <path d="M120 98 H468" stroke="#cfd8e3" stroke-width="3"/>
+          <path d="M120 92 H468" stroke="#aab6c4" stroke-width="2"/>
+          <g stroke="#cfd8e3" stroke-width="2">
+            <path d="M150 92v12M190 92v12M230 92v12M270 92v12M310 92v12M350 92v12M390 92v12M430 92v12"/>
+          </g>
+          <path d="M268 92 V74 H300 V92" stroke="#e9eef4" stroke-width="3" fill="none"/>
+          <!-- 선교·거주구역 -->
+          <rect x="44" y="56" width="74" height="56" fill="#f4f7fa"/>
+          <rect x="38" y="48" width="86" height="10" fill="#f4f7fa"/>
+          <g fill="#1d2a3a"><rect x="44" y="50" width="74" height="5"/><rect x="52" y="66" width="56" height="3"/><rect x="52" y="78" width="56" height="3"/><rect x="52" y="90" width="56" height="3"/></g>
+          <rect x="62" y="26" width="24" height="22" fill="#0b0f14"/>
+          <rect x="62" y="32" width="24" height="5" fill="#c8202f"/>
+          <path d="M100 48 V18 M92 24 H108" stroke="#e9eef4" stroke-width="2.5"/>
+          <!-- 선수 마스트 -->
+          <path d="M470 104 V70 M462 78 H478" stroke="#e9eef4" stroke-width="2.5"/>
+          <!-- 선수 물보라 -->
+          <path d="M488 158 q10 -6 22 -2 q-8 8 -26 10 z" fill="rgba(255,255,255,.75)"/>
+        </svg>
+      </div>
+      <svg class="waves"><use href="#waves"/></svg>
     </div>
-    <div class="tiles" id="homeTiles"></div>
+    <div class="tiles lift" id="homeTiles"></div>
   </div>
 
   <!-- 회사 화면 -->
   <div id="view-company" class="view" hidden>
-    <div class="hero">
-      <div class="brand" id="companyBrand"></div>
-      <h1 id="companyTitle"></h1>
-      <p class="dim">업무를 선택하세요.</p>
+    <div class="pagehead sea">
+      <div class="inner"><div>
+        <div class="eyebrow en" id="companyEn"></div>
+        <h1 id="companyTitle"></h1>
+        <h1><small>업무를 선택하세요.</small></h1>
+      </div></div>
+      <svg class="waves"><use href="#waves"/></svg>
     </div>
     <div class="tiles" id="unitTiles"></div>
   </div>
 
   <!-- 준비 중인 업무 -->
   <div id="view-soon" class="view" hidden>
-    <div class="hero">
-      <div class="brand" id="soonBrand"></div>
-      <h1 id="soonTitle"></h1>
+    <div class="pagehead sea">
+      <div class="inner"><div>
+        <div class="eyebrow" id="soonBrand"></div>
+        <h1 id="soonTitle"></h1>
+      </div></div>
+      <svg class="waves"><use href="#waves"/></svg>
     </div>
     <section class="soon">
-      <b>준비 중인 업무입니다.</b>
-      <p class="dim">이 업무에서 보고 싶은 정보(일정, 작업 현황, 수거 실적 등)를 알려주시면 화면을 만들어 드립니다.</p>
-      <a class="back" id="soonBack" href="#/">← 업무 목록으로</a>
+      <span class="ico" id="soonIco"></span>
+      <div>
+        <b>준비 중인 업무입니다.</b>
+        <p class="dim">이 업무에서 보고 싶은 정보(일정, 작업 현황, 수거 실적 등)를 알려주시면 화면을 만들어 드립니다.</p>
+        <a class="back" id="soonBack" href="#/">← 업무 목록으로</a>
+      </div>
     </section>
   </div>
 
   <!-- 에이치씨해운(주) > CLS KOREA호 업무 -->
   <div id="view-cls" class="view" hidden>
-  <header>
-    <div>
-      <div class="brand">에이치씨해운(주) · CLS KOREA호 업무</div>
-      <h1>SINOKOR 선대 현황
-        <small>SINOKOR(SKR) 선대 접안·본선작업 현황 · 부산 신선대·감만 터미널(BPTC) 기준</small></h1>
+  <div class="pagehead sea">
+    <div class="inner">
+      <div>
+        <div class="eyebrow">에이치씨해운(주) · CLS KOREA호 업무</div>
+        <h1>SINOKOR 선대 현황
+          <small>SINOKOR(SKR) 선대 접안·본선작업 현황 · 부산 신선대·감만 터미널(BPTC) 기준</small></h1>
+      </div>
+      <div class="meta">데이터 갱신 <b id="updated">-</b><br>조회기간 <span id="period">-</span></div>
     </div>
-    <div class="meta">데이터 갱신 <b id="updated">-</b><br>조회기간 <span id="period">-</span></div>
-  </header>
+    <svg class="waves"><use href="#waves"/></svg>
+  </div>
 
   <div class="kpis" id="kpis"></div>
 
@@ -267,7 +399,7 @@ footer a{color:var(--accent)}
   </p>
   </div>
 
-  <footer>HC Port Watch · 에이치씨해운(주) · 에이치씨진성(주) 내부 업무용</footer>
+  <footer><span class="en">HC SHIPPING &amp; JINSUNG PORTAL</span> · 에이치씨해운(주) · 에이치씨진성(주) 내부 업무용</footer>
 </div>
 
 <script src="data/skr.enc.js"></script>
@@ -322,22 +454,33 @@ document.getElementById('logout').onclick = () => { store.del(); location.reload
 })();
 
 // ---- 포털 구조: 메인 → 회사 → 업무 (주소 예: #/hcshipping/cls-korea) ----
+const SITE = 'HC SHIPPING & JINSUNG PORTAL';
+const WAVE = '<path d="M2 29c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1"/>';
+const svgI = body => `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const ICONS = {
+  tanker: svgI('<path d="M3 20h26l-3 5H6z"/><path d="M6 20v-8h5v8"/><path d="M7.5 12V9h2v3"/><path d="M13 17h13"/><path d="M15 17v3M19 17v3M23 17v3"/>' + WAVE),
+  container: svgI('<path d="M3 20h26l-3 5H6z"/><path d="M6 20v-8h4v8"/><rect x="12" y="15" width="5" height="5"/><rect x="17" y="15" width="5" height="5"/><rect x="22" y="15" width="5" height="5"/><rect x="14.5" y="10" width="5" height="5"/><rect x="19.5" y="10" width="5" height="5"/>' + WAVE),
+  shipyard: svgI('<path d="M9 27V5"/><path d="M9 5h17"/><path d="M9 9l5-4"/><path d="M23 5v9"/><rect x="20" y="14" width="6" height="4"/><path d="M4 27h24"/><path d="M6 27l3-5 3 5"/>'),
+  waste: svgI('<path d="M7 10h18"/><path d="M13 10V7h6v3"/><path d="M9 10l1.5 17h11L23 10"/><path d="M14 15v7M18 15v7"/>'),
+  group: svgI('<path d="M16 4v18"/><path d="M11 9h10"/><circle cx="16" cy="6" r="2"/><path d="M6 18c0 5 4.5 8 10 8s10-3 10-8"/><path d="M4 20l2-2 2 2M24 20l2-2 2 2"/>')
+};
 const ORG = [
-  { id:'hcshipping', name:'에이치씨해운(주)', units:[
-    { id:'ocean-ace-11', name:'MT OCEAN ACE 11호 업무' },
-    { id:'cls-korea', name:'CLS KOREA호 업무', desc:'SINOKOR 선대 운항 스케줄 · 부산 터미널 접안 · 본선 작업현황', view:'view-cls' }
+  { id:'hcshipping', name:'에이치씨해운(주)', en:'HC SHIPPING', icon:'tanker', units:[
+    { id:'ocean-ace-11', name:'MT OCEAN ACE 11호 업무', en:'Tanker operation', icon:'tanker' },
+    { id:'cls-korea', name:'CLS KOREA호 업무', en:'Container fleet · SINOKOR', icon:'container',
+      desc:'SINOKOR 선대 운항 스케줄 · 부산 터미널 접안 · 본선 작업현황', view:'view-cls' }
   ]},
-  { id:'hcjinsung', name:'에이치씨진성(주)', units:[
-    { id:'orient', name:'오리엔트조선소' },
-    { id:'samsung-heavy', name:'삼성중공업' },
-    { id:'waste', name:'선박 폐기물 수거' }
+  { id:'hcjinsung', name:'에이치씨진성(주)', en:'HC JINSUNG', icon:'shipyard', units:[
+    { id:'orient', name:'오리엔트조선소', en:'Shipyard', icon:'shipyard' },
+    { id:'samsung-heavy', name:'삼성중공업', en:'Shipyard', icon:'shipyard' },
+    { id:'waste', name:'선박 폐기물 수거', en:'Waste collection', icon:'waste' }
   ]}
 ];
 let CLS_SUMMARY = null;   // startApp 에서 채움
 const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function unitStat(u){
   if(u.id === 'cls-korea' && CLS_SUMMARY)
-    return `<div class="stat">지금 접안 중 <b>${CLS_SUMMARY.working}척</b> · 24시간 내 입항 <b>${CLS_SUMMARY.in24}척</b></div>`;
+    return `<div class="stat"><div><b>${CLS_SUMMARY.working}</b>지금 접안 중</div><div><b>${CLS_SUMMARY.in24}</b>24시간 내 입항</div><div><b>${CLS_SUMMARY.in7}</b>7일 내 입항</div></div>`;
   return '';
 }
 function route(){
@@ -349,18 +492,21 @@ function route(){
   if(!co){
     document.getElementById('homeTiles').innerHTML = ORG.map(c => `
       <a class="tile" href="#/${c.id}">
-        <div class="t">${escH(c.name)}</div>
+        <div class="top"><span class="ico">${ICONS[c.icon]}</span>
+          <div class="t">${escH(c.name)}<small>${escH(c.en)}</small></div><span class="go">→</span></div>
         <div class="chips">${c.units.map(u => `<span class="chip ${u.view?'live':''}">${escH(u.name)}</span>`).join('')}</div>
         ${c.units.map(unitStat).join('')}
       </a>`).join('');
     document.getElementById('view-home').hidden = false;
   } else if(!un){
     crumbs.push([co.name]);
-    document.getElementById('companyBrand').textContent = '';
+    document.getElementById('companyEn').textContent = co.en;
     document.getElementById('companyTitle').textContent = co.name;
     document.getElementById('unitTiles').innerHTML = co.units.map(u => `
       <a class="tile ${u.view?'':'off'}" href="#/${co.id}/${u.id}">
-        <div class="t">${escH(u.name)} <span class="tag ${u.view?'live':''}">${u.view?'운영 중':'준비 중'}</span></div>
+        <div class="top"><span class="ico">${ICONS[u.icon]}</span>
+          <div class="t">${escH(u.name)}<small>${escH(u.en)}</small></div>
+          <span class="tag ${u.view?'live':''}">${u.view?'운영 중':'준비 중'}</span></div>
         ${u.desc? `<div class="d">${escH(u.desc)}</div>`:''}
         ${unitStat(u)}
       </a>`).join('');
@@ -369,6 +515,7 @@ function route(){
     crumbs.push([co.name, `#/${co.id}`], [un.name]);
     if(un.view){ document.getElementById(un.view).hidden = false; }
     else {
+      document.getElementById('soonIco').innerHTML = ICONS[un.icon];
       document.getElementById('soonBrand').textContent = co.name;
       document.getElementById('soonTitle').textContent = un.name;
       document.getElementById('soonBack').href = `#/${co.id}`;
@@ -376,7 +523,7 @@ function route(){
     }
   }
   document.getElementById('crumbs').innerHTML = crumbs.map(([t, h]) => `<li>${h? `<a href="${h}">${escH(t)}</a>` : escH(t)}</li>`).join('');
-  document.title = (un ? un.name + ' · ' : co ? co.name + ' · ' : '') + 'HC Port Watch';
+  document.title = (un ? un.name + ' · ' : co ? co.name + ' · ' : '') + SITE;
   window.scrollTo(0, 0);
 }
 function initPortal(){ window.addEventListener('hashchange', route); route(); }
@@ -415,7 +562,7 @@ const working = calls.filter(c=>c.status==='working');
 const in24 = calls.filter(c=>c.status!=='departed' && !c._ata && c._eta && c._eta < now+DAY);
 const in7 = calls.filter(c=>c.status!=='departed' && !c._ata && c._eta && c._eta < now+7*DAY);
 const vessels = new Set(calls.map(c=>c.vessel));
-CLS_SUMMARY = { working: working.length, in24: in24.length };
+CLS_SUMMARY = { working: working.length, in24: in24.length, in7: in7.length };
 const box = (l,v,s)=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
 document.getElementById('kpis').innerHTML =
   box('지금 접안 중', working.length, '척 (작업중)') +
