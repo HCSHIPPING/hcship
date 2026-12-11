@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SKR 선대 부산 접안현황</title>
+<title>HC Port Watch</title>
 <style>
 :root{
   --bg:#f6f7f9; --panel:#ffffff; --ink:#15202b; --muted:#5b6673; --line:#e3e7ec;
@@ -38,7 +38,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
 .wrap{max-width:1280px;margin:0 auto;padding:20px 16px 48px}
 header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
-h1{font-size:22px;margin:0;letter-spacing:-.3px}
+h1{font-size:24px;margin:0;letter-spacing:-.3px}
+.brand{font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.2px;margin-bottom:2px}
 h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px}
 .meta{color:var(--muted);font-size:12.5px;text-align:right}
 .meta b{color:var(--ink);font-weight:600}
@@ -60,6 +61,15 @@ section{background:var(--panel);border:1px solid var(--line);border-radius:10px;
 .bar{height:6px;background:var(--line);border-radius:3px;margin-top:10px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--s-work)}
 .empty{color:var(--muted);padding:8px 0}
+.wk{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.wk-head{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--muted)}
+.wk-head b{font-size:22px;color:var(--s-work);font-variant-numeric:tabular-nums}
+.bar.big{height:10px;margin:4px 0 8px}
+.wk-row{display:grid;grid-template-columns:36px 1fr auto;gap:6px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.wk-row span:first-child{color:var(--muted)}
+.mini{display:inline-flex;align-items:center;gap:6px}
+.mini i{display:inline-block;width:46px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.mini i b{display:block;height:100%;background:var(--s-work)}
 /* timeline */
 .tl-scroll{overflow-x:auto}
 .tl{position:relative;min-width:900px}
@@ -112,15 +122,18 @@ footer a{color:var(--accent)}
 <body>
 <div class="wrap">
   <header>
-    <h1>SINOKOR(SKR) 선대 운항·접안 현황
-      <small>부산 신선대·감만 터미널(BPTC) 선석배정 기준</small></h1>
+    <div>
+      <div class="brand">에이치씨해운(주) · 에이치씨진성(주)</div>
+      <h1>HC Port Watch
+        <small>SINOKOR(SKR) 선대 접안·본선작업 현황 · 부산 신선대·감만 터미널(BPTC) 기준</small></h1>
+    </div>
     <div class="meta">데이터 갱신 <b id="updated">-</b><br>조회기간 <span id="period">-</span></div>
   </header>
 
   <div class="kpis" id="kpis"></div>
 
   <section>
-    <h2>지금 접안 중 <span class="cnt" id="nowCnt"></span></h2>
+    <h2>지금 접안 중 · 본선 작업현황 <span class="cnt" id="nowCnt"></span></h2>
     <div class="cards" id="nowCards"></div>
   </section>
 
@@ -158,6 +171,7 @@ footer a{color:var(--accent)}
   </section>
 
   <footer>
+    HC Port Watch · 에이치씨해운(주) · 에이치씨진성(주) 내부 업무용<br>
     출처: <a href="https://info.bptc.co.kr/content/sw/frame/berth_status_text_frame_sw_kr.jsp?p_id=BETX_SH_KR&snb_num=2&snb_div=service" target="_blank" rel="noopener">BPTC 정보조회서비스 · 선석배정 현황(T)</a>
     · 선사코드 SKR · 시각은 모두 한국시간(KST)
   </footer>
@@ -183,13 +197,14 @@ const STAT = {working:'접안·작업중', scheduled:'입항 예정', waiting:'�
 const calls = D.calls.map(c => {
   const eta=t(c.eta), ata=t(c.ata), etd=t(c.etd), wd=t(c.work_done);
   let status;
-  if(ata && etd && etd <= now) status='departed';
+  if(c.work) status='working';   // 본선작업현황에 올라 있으면 작업 중
+  else if(ata && etd && etd <= now) status='departed';
   else if(!ata && etd && etd <= now) status='departed';
   else if(ata) status='working';
   else if(eta && eta < now) status='waiting';
   else status='scheduled';
   const start = ata || eta;
-  return {...c, _eta:eta, _ata:ata, _etd:etd, _wd:wd, _start:start, _stay: (start&&etd)? etd-start : null, status};
+  return {...c, _prog: c.work ? c.work.progress : null, _eta:eta, _ata:ata, _etd:etd, _wd:wd, _start:start, _stay: (start&&etd)? etd-start : null, status};
 });
 
 document.getElementById('updated').textContent = (()=>{const u=t(D.updated_at); return fmt(u)+' KST';})();
@@ -213,6 +228,13 @@ document.getElementById('nowCnt').textContent = `${working.length}척` + (nowLis
 document.getElementById('nowCards').innerHTML = nowList.length ? nowList.map(c=>{
   const p = (c._start && c._etd) ? Math.min(100, Math.max(0, (now-c._start)/(c._etd-c._start)*100)) : 0;
   const left = c._etd ? c._etd-now : null;
+  const w = c.work;
+  const cnt = (o,lab) => o ? `<div class="wk-row"><span>${lab}</span><b>${o.done} / ${o.total}</b><span class="dim">잔여 ${o.remain}</span></div>` : '';
+  const workBox = w ? `<div class="wk">
+      <div class="wk-head"><span>본선 작업률</span><b>${w.progress ?? '-'}%</b></div>
+      <div class="bar big"><i style="width:${w.progress||0}%"></i></div>
+      ${cnt(w.discharge,'양하')}${cnt(w.load,'적하')}
+    </div>` : (c.status==='working'? `<div class="bar" title="체류 경과 ${p.toFixed(0)}% (작업률 정보 없음)"><i style="width:${p}%;opacity:.5"></i></div>`:'');
   return `<div class="card ${c.status==='waiting'?'wait':''}">
     <div class="vn">${esc(c.vessel)}</div>
     <div class="sub">${esc(c.terminal)} ${esc(c.berth)}번 선석 · ${esc(c.voyage)} · ${esc(c.route)} ${c.status==='waiting'?'· <b style="color:var(--s-wait)">입항 대기</b>':''}</div>
@@ -220,9 +242,9 @@ document.getElementById('nowCards').innerHTML = nowList.length ? nowList.map(c=>
       <dt>입항</dt><dd>${c._ata? fmt(c._ata) : fmt(c._eta)+' (예정)'}</dd>
       <dt>출항 예정</dt><dd>${fmt(c._etd)} ${left!=null? `<span class="dim">(${dur(left)} 남음)</span>`:''}</dd>
       ${c._wd? `<dt>작업완료</dt><dd>${fmt(c._wd)}</dd>`:''}
-      <dt>양하/선적</dt><dd>${c.discharge} / ${c.load}</dd>
+      ${w? '' : `<dt>양하/선적</dt><dd>${c.discharge} / ${c.load}</dd>`}
     </dl>
-    ${c.status==='working'? `<div class="bar" title="체류 진행률 ${p.toFixed(0)}%"><i style="width:${p}%"></i></div>`:''}
+    ${workBox}
   </div>`;}).join('') : '<div class="empty">현재 접안 중인 SKR 선박이 없습니다.</div>';
 
 // 타임라인
@@ -247,8 +269,8 @@ document.getElementById('nowCards').innerHTML = nowList.length ? nowList.map(c=>
     html += `<div class="tl-row" style="min-height:${nSub*32+6}px"><div class="lab">${esc(term)} ${esc(berth)}번</div><div class="lane">`;
     for(const c of items){
       const l = Math.max(0,(c._start-from)/span*100), r = Math.min(100,(c._etd-from)/span*100);
-      const tip = `${c.vessel} (${c.voyage})\n상태: ${STAT[c.status]}\n입항: ${c._ata?fmt(c._ata):fmt(c._eta)+' 예정'}\n출항: ${fmt(c._etd)}\n체류: ${dur(c._stay)}\n양하 ${c.discharge} / 선적 ${c.load} · 항로 ${c.route}`;
-      html += `<div class="tl-bar ${c.status}" style="left:${l}%;width:${Math.max(r-l,.4)}%;top:${5+c._sub*32}px" title="${esc(tip)}">${esc(c.vessel)}</div>`;
+      const tip = `${c.vessel} (${c.voyage})\n상태: ${STAT[c.status]}${c._prog!=null?` · 작업률 ${c._prog}%`:''}\n입항: ${c._ata?fmt(c._ata):fmt(c._eta)+' 예정'}\n출항: ${fmt(c._etd)}\n체류: ${dur(c._stay)}\n양하 ${c.discharge} / 선적 ${c.load} · 항로 ${c.route}`;
+      html += `<div class="tl-bar ${c.status}" style="left:${l}%;width:${Math.max(r-l,.4)}%;top:${5+c._sub*32}px" title="${esc(tip)}">${esc(c.vessel)}${c._prog!=null?` <b>${c._prog}%</b>`:''}</div>`;
     }
     html += `</div></div>`;
   }
@@ -265,7 +287,7 @@ document.getElementById('nowCards').innerHTML = nowList.length ? nowList.map(c=>
 let tab='calls', sortKey='_start', sortDir=1, page=1;
 const PAGE_SIZE = 20;
 const COLS_CALLS = [
-  ['status','상태'],['vessel','선박명'],['voyage','항차'],['terminal','터미널'],['berth','선석'],
+  ['status','상태'],['_prog','작업률'],['vessel','선박명'],['voyage','항차'],['terminal','터미널'],['berth','선석'],
   ['_eta','입항예정'],['_ata','입항'],['_wd','작업완료'],['_etd','출항'],['_stay','체류'],
   ['discharge','양하',1],['load','선적',1],['route','항로'],['quarantine','검역']
 ];
@@ -285,6 +307,7 @@ function cell(c,k){
   if(k==='status') return `<span class="pill ${v}">${STAT[v]}</span>`;
   if(k==='vessel') return `<span class="vname">${esc(v)}</span>`;
   if(k==='_stay') return dur(v);
+  if(k==='_prog') return v==null ? '' : `<span class="mini"><i><b style="width:${v}%"></b></i>${v}%</span>`;
   if(k==='berth') return esc(v)+'번';
   if(k[0]==='_') return fmt(v);
   return esc(v);

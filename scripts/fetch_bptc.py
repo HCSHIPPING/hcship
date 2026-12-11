@@ -103,6 +103,56 @@ def parse(page):
     return rows
 
 
+MAIN_URL = "https://info.bptc.co.kr/content/index.jsp"
+
+
+def fetch_main():
+    req = urllib.request.Request(MAIN_URL, headers={"User-Agent": "Mozilla/5.0 (berth-status-dashboard)"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return resp.read().decode("euc-kr", errors="replace")
+
+
+def voyage_key(v):
+    """'SWMM-4' 와 'SWMM-2026-4' 를 같은 키 'SWMM-4' 로 맞춤."""
+    parts = (v or "").strip().split("-")
+    return f"{parts[0]}-{parts[-1]}" if len(parts) >= 2 else (v or "").strip()
+
+
+def counts(s):
+    m = re.match(r"\s*(\d+)\s*/\s*(\d+)\s*/\s*(\d+)", s)
+    return {"total": int(m.group(1)), "done": int(m.group(2)), "remain": int(m.group(3))} if m else None
+
+
+def parse_work(page):
+    """메인 페이지 '본선작업현황'(작업 중인 모든 선박의 작업률)을 파싱."""
+    out = []
+    for sec in re.finditer(r'<dt><button type="button"><span>([^<]+)</span></button></dt>(.*?)</dl>', page, re.S):
+        terminal = sec.group(1).strip()
+        for li in re.findall(r'<li class="ship-li">(.*?)</li>', sec.group(2), re.S):
+            berth = re.search(r"No\.(\d+)", li)
+            prog = re.search(r'class="progress[^"]*">\s*(\d+)\s*<span>%', li)
+            title = re.search(r'class="title">\s*([^<]+?)\s*<', li)
+            name = re.search(r">([^<]*?)\(([A-Z0-9]{2,5})\)</a>", li)
+            times = re.findall(r'shiptime">.*?<span>([^<]*)</span>', li, re.S)
+            ops = re.search(r'class="txt2-wr operator">(.*?)</div>', li, re.S)
+            spans = re.findall(r"<span>([^<]*)</span>", ops.group(1)) if ops else []
+            if not (title and name):
+                continue
+            out.append({
+                "terminal": terminal,
+                "berth": berth.group(1) if berth else "",
+                "voyage": title.group(1),
+                "vessel": html.unescape(name.group(1)).strip(),
+                "operator": name.group(2),
+                "progress": int(prog.group(1)) if prog else None,
+                "eta": to_iso(times[0]) if len(times) > 0 else None,
+                "etd": to_iso(times[1]) if len(times) > 1 else None,
+                "discharge": counts(spans[0]) if len(spans) > 0 else None,
+                "load": counts(spans[1]) if len(spans) > 1 else None,
+            })
+    return out
+
+
 def main():
     now = datetime.now(KST)
     start = (now - timedelta(days=DAYS_BACK)).date()
@@ -113,6 +163,17 @@ def main():
     if m and int(m.group(1)) != len(calls):
         print(f"경고: 사이트 표기 {m.group(1)}건, 파싱 {len(calls)}건", file=sys.stderr)
 
+    # 본선 작업률 (메인 페이지) — 실패해도 스케줄은 저장
+    work = []
+    try:
+        work = [w for w in parse_work(fetch_main()) if w["operator"] == OPER_CD]
+    except Exception as e:  # noqa: BLE001
+        print(f"경고: 본선작업현황 수집 실패: {e}", file=sys.stderr)
+    by_key = {voyage_key(w["voyage"]): w for w in work}
+    for c in calls:
+        w = by_key.get(voyage_key(c["voyage"]))
+        c["work"] = {k: w[k] for k in ("progress", "discharge", "load")} if w else None
+
     payload = {
         "source": "BPTC berth status (T)",
         "operator": OPER_CD,
@@ -120,6 +181,7 @@ def main():
         "updated_at": now.isoformat(timespec="seconds"),
         "count": len(calls),
         "calls": calls,
+        "work": work,  # 현재 작업 중인 SKR 선박 (매칭 안 된 경우 대비 원본도 보관)
     }
     out = Path(__file__).resolve().parent.parent / "data"
     out.mkdir(exist_ok=True)
@@ -127,7 +189,7 @@ def main():
     (out / "skr.json").write_text(text, encoding="utf-8")
     # file:// 에서도 열리도록 JS 버전도 함께 저장
     (out / "skr.js").write_text("window.BERTH_DATA = " + text + ";\n", encoding="utf-8")
-    print(f"{OPER_CD}: {len(calls)}건 저장 ({start} ~ {end})")
+    print(f"{OPER_CD}: {len(calls)}건 저장 ({start} ~ {end}), 작업중 {len(work)}척")
 
 
 if __name__ == "__main__":
