@@ -1,6 +1,6 @@
 # Windows에서 수동으로 데이터를 갱신할 때 사용 (fetch_bptc.py 와 같은 결과)
-#   powershell -ExecutionPolicy Bypass -File scripts\fetch_bptc.ps1
-param([string]$OperCd = "SKR", [int]$DaysBack = 7, [int]$DaysAhead = 30)
+#   powershell -ExecutionPolicy Bypass -File scripts\fetch_bptc.ps1   (사이트 비밀번호를 물어봅니다)
+param([string]$OperCd = "SKR", [int]$DaysBack = 7, [int]$DaysAhead = 30, [string]$Password)
 
 $kst = [TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTime]::UtcNow, "Korea Standard Time")
 $s = $kst.AddDays(-$DaysBack); $e = $kst.AddDays($DaysAhead)
@@ -63,9 +63,23 @@ $payload = [ordered]@{
   period = [ordered]@{ from = $s.ToString("yyyy-MM-dd"); to = $e.ToString("yyyy-MM-dd") }
   updated_at = $kst.ToString("yyyy-MM-ddTHH:mm:ss+09:00"); count = @($calls).Count; calls = @($calls); work = @($work)
 }
-$json = $payload | ConvertTo-Json -Depth 5
+$json = $payload | ConvertTo-Json -Depth 5 -Compress
+
+# 사이트 비밀번호로 암호화 (fetch_bptc.py / index.html 과 같은 형식)
+if (-not $Password) {
+  $sec = Read-Host "Site password" -AsSecureString
+  $Password = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+}
+$salt = [Text.Encoding]::UTF8.GetBytes("hc-port-watch-v1")
+$kdf = New-Object Security.Cryptography.Rfc2898DeriveBytes($Password, $salt, 200000, [Security.Cryptography.HashAlgorithmName]::SHA256)
+$aes = [Security.Cryptography.Aes]::Create()
+$aes.Mode = "CBC"; $aes.Padding = "PKCS7"; $aes.Key = $kdf.GetBytes(32); $aes.GenerateIV()
+$pt = [Text.Encoding]::UTF8.GetBytes($json)
+$ct = $aes.CreateEncryptor().TransformFinalBlock($pt, 0, $pt.Length)
+$enc = '{"v": 1, "iv": "' + [Convert]::ToBase64String($aes.IV) + '", "ct": "' + [Convert]::ToBase64String($ct) + '"}'
+
 $dir = Join-Path $PSScriptRoot "..\data"; New-Item -ItemType Directory -Force $dir | Out-Null
 $utf8 = New-Object Text.UTF8Encoding($false)
-[IO.File]::WriteAllText((Join-Path $dir "skr.json"), $json, $utf8)
-[IO.File]::WriteAllText((Join-Path $dir "skr.js"), "window.BERTH_DATA = $json;`n", $utf8)
-"$OperCd : $(@($calls).Count) rows saved, working $(@($work).Count)"
+[IO.File]::WriteAllText((Join-Path $dir "skr.enc.js"), "window.BERTH_ENC = $enc;`n", $utf8)
+foreach ($old in "skr.json","skr.js") { $f = Join-Path $dir $old; if (Test-Path $f) { Remove-Item $f } }
+"$OperCd : $(@($calls).Count) rows saved (encrypted), working $(@($work).Count)"

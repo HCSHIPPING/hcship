@@ -35,6 +35,17 @@
   --now:#ff6b6b;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
+.lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.lock-box{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:28px 24px;display:flex;flex-direction:column;gap:10px}
+.lock-box h1{margin-bottom:2px}
+.lock-box p{margin:0 0 6px;font-size:13px}
+.lock-box input[type=password]{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.lock-box button{font:inherit;font-weight:600;padding:10px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}
+.lock-box button:disabled{opacity:.6;cursor:default}
+.remember{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.lock-msg{min-height:1.4em;font-size:13px;color:var(--now)}
+.logout{margin-top:4px;font:inherit;font-size:12px;padding:2px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--muted);cursor:pointer}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
 .wrap{max-width:1280px;margin:0 auto;padding:20px 16px 48px}
 header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
@@ -120,14 +131,28 @@ footer a{color:var(--accent)}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div id="lock" class="lock" hidden>
+  <form id="lockForm" class="lock-box" autocomplete="on">
+    <div class="brand">에이치씨해운(주) · 에이치씨진성(주)</div>
+    <h1>HC Port Watch</h1>
+    <p class="dim">내부 업무용 사이트입니다. 비밀번호를 입력해 주세요.</p>
+    <input type="text" name="username" value="HC Port Watch" autocomplete="username" hidden>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="비밀번호" required>
+    <label class="remember"><input type="checkbox" id="remember" checked> 이 기기에서 비밀번호 기억하기</label>
+    <button type="submit">들어가기</button>
+    <div id="lockMsg" class="lock-msg" role="alert"></div>
+  </form>
+</div>
+
+<div class="wrap" hidden>
   <header>
     <div>
       <div class="brand">에이치씨해운(주) · 에이치씨진성(주)</div>
       <h1>HC Port Watch
         <small>SINOKOR(SKR) 선대 접안·본선작업 현황 · 부산 신선대·감만 터미널(BPTC) 기준</small></h1>
     </div>
-    <div class="meta">데이터 갱신 <b id="updated">-</b><br>조회기간 <span id="period">-</span></div>
+    <div class="meta">데이터 갱신 <b id="updated">-</b><br>조회기간 <span id="period">-</span><br>
+      <button type="button" id="logout" class="logout" title="이 기기에 저장된 비밀번호를 지우고 잠급니다">잠금</button></div>
   </header>
 
   <div class="kpis" id="kpis"></div>
@@ -177,11 +202,58 @@ footer a{color:var(--accent)}
   </footer>
 </div>
 
-<script src="data/skr.js"></script>
+<script src="data/skr.enc.js"></script>
 <script>
+// ---- 비밀번호 잠금 (데이터는 AES-256-CBC 로 암호화되어 있음, 키 = PBKDF2-SHA256) ----
 (function(){
-const D = window.BERTH_DATA;
-if(!D){document.querySelector('.wrap').insertAdjacentHTML('beforeend','<p>데이터를 불러오지 못했습니다.</p>');return;}
+const SALT = 'hc-port-watch-v1', ITER = 200000, KEY_STORE = 'hcpw_key';
+const enc = new TextEncoder();
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64e = a => btoa(String.fromCharCode(...a));
+const lock = document.getElementById('lock'), wrap = document.querySelector('.wrap');
+const msg = document.getElementById('lockMsg');
+const store = {
+  get(){ try { return localStorage.getItem(KEY_STORE); } catch(e){ return null; } },
+  set(v){ try { localStorage.setItem(KEY_STORE, v); } catch(e){} },
+  del(){ try { localStorage.removeItem(KEY_STORE); } catch(e){} }
+};
+async function deriveKey(pw){
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2', salt:enc.encode(SALT), iterations:ITER, hash:'SHA-256'}, base, 256));
+}
+async function decrypt(raw){
+  const E = window.BERTH_ENC;
+  const key = await crypto.subtle.importKey('raw', raw, 'AES-CBC', false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({name:'AES-CBC', iv:b64d(E.iv)}, key, b64d(E.ct));
+  return JSON.parse(new TextDecoder().decode(pt));   // 비밀번호가 틀리면 여기서 실패
+}
+function open(D){ lock.hidden = true; wrap.hidden = false; startApp(D); }
+document.getElementById('logout').onclick = () => { store.del(); location.reload(); };
+(async () => {
+  if(!window.BERTH_ENC || !window.crypto || !crypto.subtle){
+    lock.hidden = false; msg.textContent = '데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.'; return;
+  }
+  const saved = store.get();
+  if(saved){ try { return open(await decrypt(b64d(saved))); } catch(e){ store.del(); } }
+  lock.hidden = false;
+  document.getElementById('pw').focus();
+  document.getElementById('lockForm').onsubmit = async ev => {
+    ev.preventDefault();
+    const btn = ev.target.querySelector('button'); btn.disabled = true; msg.textContent = '확인 중…';
+    try {
+      const raw = await deriveKey(document.getElementById('pw').value);
+      const D = await decrypt(raw);
+      if(document.getElementById('remember').checked) store.set(b64e(raw));
+      msg.textContent = ''; open(D);
+    } catch(e){
+      msg.textContent = '비밀번호가 올바르지 않습니다.'; btn.disabled = false;
+      document.getElementById('pw').select();
+    }
+  };
+})();
+})();
+
+function startApp(D){
 const H = 3600e3, DAY = 24*H;
 const now = Date.now();
 const t = s => s ? Date.parse(s) : null;
@@ -369,7 +441,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
 ['q','fTerm','fStat'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{page=1; render();}));
 document.getElementById('fStat').value='active';
 render();
-})();
+}
 </script>
 </body>
 </html>

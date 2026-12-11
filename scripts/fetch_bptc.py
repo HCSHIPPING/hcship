@@ -1,10 +1,17 @@
 #!/usr/bin/env python3
-"""BPTC(신선대·감만) 선석배정 현황에서 선사코드(기본 SKR) 모선을 수집해 data/ 에 저장.
+"""BPTC(신선대·감만) 선석배정 현황에서 선사코드(기본 SKR) 모선을 수집해
+사이트 비밀번호로 암호화한 data/skr.enc.js 로 저장합니다. (평문 데이터는 저장하지 않음)
 
-표준 라이브러리만 사용합니다. GitHub Actions에서 주기적으로 실행됩니다.
-  python scripts/fetch_bptc.py            # SKR
-  OPER_CD=SKR DAYS_BACK=7 DAYS_AHEAD=30 python scripts/fetch_bptc.py
+GitHub Actions에서 주기적으로 실행됩니다. 필요 패키지: cryptography
+  SITE_PASSWORD=... python scripts/fetch_bptc.py
+  OPER_CD=SKR DAYS_BACK=7 DAYS_AHEAD=30 SITE_PASSWORD=... python scripts/fetch_bptc.py
+
+암호화 형식 (index.html 과 scripts/fetch_bptc.ps1 이 같은 형식을 사용):
+  키  = PBKDF2-HMAC-SHA256(비밀번호, salt="hc-port-watch-v1", 200000회, 32바이트)
+  암호 = AES-256-CBC, PKCS7 패딩, 무작위 IV
 """
+import base64
+import hashlib
 import html
 import json
 import os
@@ -104,6 +111,21 @@ def parse(page):
 
 
 MAIN_URL = "https://info.bptc.co.kr/content/index.jsp"
+KDF_SALT = b"hc-port-watch-v1"
+KDF_ITER = 200000
+
+
+def encrypt(text, password):
+    from cryptography.hazmat.primitives import padding
+    from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+    key = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), KDF_SALT, KDF_ITER, 32)
+    iv = os.urandom(16)
+    padder = padding.PKCS7(128).padder()
+    data = padder.update(text.encode("utf-8")) + padder.finalize()
+    enc = Cipher(algorithms.AES(key), modes.CBC(iv)).encryptor()
+    ct = enc.update(data) + enc.finalize()
+    return {"v": 1, "iv": base64.b64encode(iv).decode(), "ct": base64.b64encode(ct).decode()}
 
 
 def fetch_main():
@@ -154,6 +176,10 @@ def parse_work(page):
 
 
 def main():
+    password = os.environ.get("SITE_PASSWORD", "")
+    if not password:
+        # 비밀번호가 없으면 평문이 공개되지 않도록 중단
+        sys.exit("SITE_PASSWORD 가 설정되지 않았습니다. (GitHub → Settings → Secrets and variables → Actions)")
     now = datetime.now(KST)
     start = (now - timedelta(days=DAYS_BACK)).date()
     end = (now + timedelta(days=DAYS_AHEAD)).date()
@@ -185,10 +211,12 @@ def main():
     }
     out = Path(__file__).resolve().parent.parent / "data"
     out.mkdir(exist_ok=True)
-    text = json.dumps(payload, ensure_ascii=False, indent=1)
-    (out / "skr.json").write_text(text, encoding="utf-8")
-    # file:// 에서도 열리도록 JS 버전도 함께 저장
-    (out / "skr.js").write_text("window.BERTH_DATA = " + text + ";\n", encoding="utf-8")
+    text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    enc = encrypt(text, password)
+    (out / "skr.enc.js").write_text("window.BERTH_ENC = " + json.dumps(enc) + ";\n", encoding="utf-8")
+    # 예전 평문 파일이 남아 있으면 삭제
+    for old in ("skr.json", "skr.js"):
+        (out / old).unlink(missing_ok=True)
     print(f"{OPER_CD}: {len(calls)}건 저장 ({start} ~ {end}), 작업중 {len(work)}척")
 
 
