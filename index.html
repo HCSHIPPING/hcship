@@ -98,6 +98,11 @@ tr:hover td{background:var(--accent-soft)}
 .pill.departed{background:var(--s-done-soft);color:var(--s-done)}
 .pill.waiting{background:var(--s-wait-soft);color:var(--s-wait)}
 .vname{font-weight:600}
+.pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:12px;font-size:12.5px}
+.pg{display:flex;flex-wrap:wrap;gap:4px}
+.pg button{font:inherit;min-width:34px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.pg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.pg button:disabled{opacity:.4;cursor:default}
 .dim{color:var(--muted)}
 footer{color:var(--muted);font-size:12px;text-align:center;margin-top:24px}
 footer a{color:var(--accent)}
@@ -149,6 +154,7 @@ footer a{color:var(--accent)}
       </select>
     </div>
     <div class="tbl-scroll" id="tableBox"></div>
+    <div id="pagerBox"></div>
   </section>
 
   <footer>
@@ -256,7 +262,8 @@ document.getElementById('nowCards').innerHTML = nowList.length ? nowList.map(c=>
 })();
 
 // 테이블
-let tab='calls', sortKey='_start', sortDir=1;
+let tab='calls', sortKey='_start', sortDir=1, page=1;
+const PAGE_SIZE = 20;
 const COLS_CALLS = [
   ['status','상태'],['vessel','선박명'],['voyage','항차'],['terminal','터미널'],['berth','선석'],
   ['_eta','입항예정'],['_ata','입항'],['_wd','작업완료'],['_etd','출항'],['_stay','체류'],
@@ -303,6 +310,10 @@ function render(){
   else { rows=fleet(filtered()); cols=COLS_FLEET; }
   const k=sortKey;
   rows.sort((a,b)=>{const x=a[k],y=b[k]; if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return (x>y?1:x<y?-1:0)*sortDir;});
+  const total = rows.length, pages = Math.max(1, Math.ceil(total/PAGE_SIZE));
+  if(page>pages) page=pages;
+  const first = (page-1)*PAGE_SIZE;
+  rows = rows.slice(first, first+PAGE_SIZE);
   const head = cols.map(([key,lab,num])=>`<th data-k="${key}" class="${num?'num':''}">${lab}${key===sortKey?(sortDir>0?' ▲':' ▼'):''}</th>`).join('');
   let body;
   if(tab==='calls') body = rows.map(c=>`<tr>${cols.map(([key,,num])=>`<td class="${num?'num':''}">${cell(c,key)}</td>`).join('')}</tr>`).join('');
@@ -311,17 +322,28 @@ function render(){
       <td><span class="pill ${f.state}">${f.state==='departed'?'기간 내 일정 없음':STAT[f.state]}</span></td>
       <td>${esc(f.where)}</td><td>${fmt(f.next)}</td><td>${fmt(f.nextEtd)}</td>
       <td class="num">${f.calls}</td><td class="dim">${esc(f.routes)}</td></tr>`).join('');
-  document.getElementById('tableBox').innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body || `<tr><td colspan="${cols.length}" class="dim">조건에 맞는 자료가 없습니다.</td></tr>`}</tbody></table>
-    <div class="dim" style="margin-top:8px;font-size:12px">${rows.length}건</div>`;
+  document.getElementById('tableBox').innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body || `<tr><td colspan="${cols.length}" class="dim">조건에 맞는 자료가 없습니다.</td></tr>`}</tbody></table>`;
+  document.getElementById('pagerBox').innerHTML = `<div class="pager">
+      <span class="dim">총 ${total}건${total? ` · ${first+1}–${first+rows.length}번째`:''}</span>
+      ${pages>1? `<span class="pg">
+        <button data-p="${page-1}" ${page===1?'disabled':''}>‹ 이전</button>
+        ${Array.from({length:pages},(_,i)=>`<button data-p="${i+1}" class="${i+1===page?'on':''}">${i+1}</button>`).join('')}
+        <button data-p="${page+1}" ${page===pages?'disabled':''}>다음 ›</button>
+      </span>`:''}
+    </div>`;
   document.querySelectorAll('#tableBox th').forEach(th=>th.onclick=()=>{
-    const nk=th.dataset.k; if(nk===sortKey) sortDir*=-1; else {sortKey=nk; sortDir=1;} render();
+    const nk=th.dataset.k; if(nk===sortKey) sortDir*=-1; else {sortKey=nk; sortDir=1;} page=1; render();
+  });
+  document.querySelectorAll('#pagerBox .pg button').forEach(b=>b.onclick=()=>{
+    page=+b.dataset.p; render();
+    document.querySelector('.tabs').scrollIntoView({behavior:'smooth',block:'start'});
   });
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  tab=b.dataset.tab; sortKey = tab==='calls' ? '_start' : 'next'; sortDir=1; render();
+  tab=b.dataset.tab; sortKey = tab==='calls' ? '_start' : 'next'; sortDir=1; page=1; render();
 });
-['q','fTerm','fStat'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+['q','fTerm','fStat'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{page=1; render();}));
 document.getElementById('fStat').value='active';
 render();
 })();
