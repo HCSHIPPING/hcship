@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HC Port Watch</title>
+<meta name="robots" content="noindex, nofollow">
 <style>
 :root{
   --bg:#f6f7f9; --panel:#ffffff; --ink:#15202b; --muted:#5b6673; --line:#e3e7ec;
@@ -45,7 +46,32 @@
 .lock-box button:disabled{opacity:.6;cursor:default}
 .remember{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
 .lock-msg{min-height:1.4em;font-size:13px;color:var(--now)}
-.logout{margin-top:4px;font:inherit;font-size:12px;padding:2px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--muted);cursor:pointer}
+/* portal */
+.topbar{display:flex;align-items:center;gap:12px;padding:4px 0 14px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:16px;color:var(--ink);text-decoration:none;letter-spacing:-.2px;white-space:nowrap}
+.crumbs{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0;font-size:13px;color:var(--muted);flex:1;min-width:0}
+.crumbs li::before{content:"›";margin-right:4px;color:var(--line)}
+.crumbs a{color:var(--muted);text-decoration:none} .crumbs a:hover{color:var(--accent)}
+.crumbs li:last-child{color:var(--ink);font-weight:600}
+.hero{margin:6px 0 18px}
+.hero p{margin:4px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.tile{display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
+a.tile:hover{border-color:var(--accent);transform:translateY(-1px)}
+.tile .t{font-size:18px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tile .t::after{content:"→";color:var(--accent);font-weight:400}
+.tile.off{opacity:.75} .tile.off .t::after{content:""}
+.tile .d{color:var(--muted);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:2px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.chip.live{background:var(--s-work-soft);border-color:var(--s-work);color:var(--s-work);font-weight:600}
+.tag{font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--s-done-soft);color:var(--s-done);white-space:nowrap}
+.tag.live{background:var(--s-work-soft);color:var(--s-work)}
+.stat{font-size:13px;color:var(--muted)} .stat b{color:var(--ink);font-size:15px}
+.soon{max-width:560px} .soon p{margin:6px 0 12px}
+.back{color:var(--accent);text-decoration:none;font-size:13px}
+.src{color:var(--muted);font-size:12px;text-align:center} .src a{color:var(--accent)}
+.logout{font:inherit;font-size:12px;padding:2px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--muted);cursor:pointer}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
 .wrap{max-width:1280px;margin:0 auto;padding:20px 16px 48px}
 header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
@@ -145,14 +171,54 @@ footer a{color:var(--accent)}
 </div>
 
 <div class="wrap" hidden>
+  <nav class="topbar">
+    <a href="#/" class="logo">HC Port Watch</a>
+    <ol class="crumbs" id="crumbs"></ol>
+    <button type="button" id="logout" class="logout" title="이 기기에 저장된 비밀번호를 지우고 잠급니다">잠금</button>
+  </nav>
+
+  <!-- 메인 화면 -->
+  <div id="view-home" class="view" hidden>
+    <div class="hero">
+      <div class="brand">에이치씨해운(주) · 에이치씨진성(주)</div>
+      <h1>업무 현황 포털</h1>
+      <p class="dim">회사를 선택하면 업무별 현황을 확인할 수 있습니다.</p>
+    </div>
+    <div class="tiles" id="homeTiles"></div>
+  </div>
+
+  <!-- 회사 화면 -->
+  <div id="view-company" class="view" hidden>
+    <div class="hero">
+      <div class="brand" id="companyBrand"></div>
+      <h1 id="companyTitle"></h1>
+      <p class="dim">업무를 선택하세요.</p>
+    </div>
+    <div class="tiles" id="unitTiles"></div>
+  </div>
+
+  <!-- 준비 중인 업무 -->
+  <div id="view-soon" class="view" hidden>
+    <div class="hero">
+      <div class="brand" id="soonBrand"></div>
+      <h1 id="soonTitle"></h1>
+    </div>
+    <section class="soon">
+      <b>준비 중인 업무입니다.</b>
+      <p class="dim">이 업무에서 보고 싶은 정보(일정, 작업 현황, 수거 실적 등)를 알려주시면 화면을 만들어 드립니다.</p>
+      <a class="back" id="soonBack" href="#/">← 업무 목록으로</a>
+    </section>
+  </div>
+
+  <!-- 에이치씨해운(주) > CLS KOREA호 업무 -->
+  <div id="view-cls" class="view" hidden>
   <header>
     <div>
-      <div class="brand">에이치씨해운(주) · 에이치씨진성(주)</div>
-      <h1>HC Port Watch
+      <div class="brand">에이치씨해운(주) · CLS KOREA호 업무</div>
+      <h1>SINOKOR 선대 현황
         <small>SINOKOR(SKR) 선대 접안·본선작업 현황 · 부산 신선대·감만 터미널(BPTC) 기준</small></h1>
     </div>
-    <div class="meta">데이터 갱신 <b id="updated">-</b><br>조회기간 <span id="period">-</span><br>
-      <button type="button" id="logout" class="logout" title="이 기기에 저장된 비밀번호를 지우고 잠급니다">잠금</button></div>
+    <div class="meta">데이터 갱신 <b id="updated">-</b><br>조회기간 <span id="period">-</span></div>
   </header>
 
   <div class="kpis" id="kpis"></div>
@@ -194,12 +260,14 @@ footer a{color:var(--accent)}
     <div class="tbl-scroll" id="tableBox"></div>
     <div id="pagerBox"></div>
   </section>
+  <p class="src">
+    출처: <a href="https://info.bptc.co.kr/content/sw/frame/berth_status_text_frame_sw_kr.jsp?p_id=BETX_SH_KR&snb_num=2&snb_div=service" target="_blank" rel="noopener">BPTC 정보조회서비스 · 선석배정 현황(T)</a>,
+    <a href="https://info.bptc.co.kr/content/index.jsp" target="_blank" rel="noopener">본선작업현황</a>
+    · 선사코드 SKR · 시각은 모두 한국시간(KST) · 30분마다 자동 갱신
+  </p>
+  </div>
 
-  <footer>
-    HC Port Watch · 에이치씨해운(주) · 에이치씨진성(주) 내부 업무용<br>
-    출처: <a href="https://info.bptc.co.kr/content/sw/frame/berth_status_text_frame_sw_kr.jsp?p_id=BETX_SH_KR&snb_num=2&snb_div=service" target="_blank" rel="noopener">BPTC 정보조회서비스 · 선석배정 현황(T)</a>
-    · 선사코드 SKR · 시각은 모두 한국시간(KST)
-  </footer>
+  <footer>HC Port Watch · 에이치씨해운(주) · 에이치씨진성(주) 내부 업무용</footer>
 </div>
 
 <script src="data/skr.enc.js"></script>
@@ -227,7 +295,7 @@ async function decrypt(raw){
   const pt = await crypto.subtle.decrypt({name:'AES-CBC', iv:b64d(E.iv)}, key, b64d(E.ct));
   return JSON.parse(new TextDecoder().decode(pt));   // 비밀번호가 틀리면 여기서 실패
 }
-function open(D){ lock.hidden = true; wrap.hidden = false; startApp(D); }
+function open(D){ lock.hidden = true; wrap.hidden = false; startApp(D); initPortal(); }
 document.getElementById('logout').onclick = () => { store.del(); location.reload(); };
 (async () => {
   if(!window.BERTH_ENC || !window.crypto || !crypto.subtle){
@@ -252,6 +320,66 @@ document.getElementById('logout').onclick = () => { store.del(); location.reload
   };
 })();
 })();
+
+// ---- 포털 구조: 메인 → 회사 → 업무 (주소 예: #/hcshipping/cls-korea) ----
+const ORG = [
+  { id:'hcshipping', name:'에이치씨해운(주)', units:[
+    { id:'ocean-ace-11', name:'MT OCEAN ACE 11호 업무' },
+    { id:'cls-korea', name:'CLS KOREA호 업무', desc:'SINOKOR 선대 운항 스케줄 · 부산 터미널 접안 · 본선 작업현황', view:'view-cls' }
+  ]},
+  { id:'hcjinsung', name:'에이치씨진성(주)', units:[
+    { id:'orient', name:'오리엔트조선소' },
+    { id:'samsung-heavy', name:'삼성중공업' },
+    { id:'waste', name:'선박 폐기물 수거' }
+  ]}
+];
+let CLS_SUMMARY = null;   // startApp 에서 채움
+const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function unitStat(u){
+  if(u.id === 'cls-korea' && CLS_SUMMARY)
+    return `<div class="stat">지금 접안 중 <b>${CLS_SUMMARY.working}척</b> · 24시간 내 입항 <b>${CLS_SUMMARY.in24}척</b></div>`;
+  return '';
+}
+function route(){
+  const p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  document.querySelectorAll('.view').forEach(v => v.hidden = true);
+  const crumbs = [];
+  const co = ORG.find(c => c.id === p[0]);
+  const un = co && co.units.find(u => u.id === p[1]);
+  if(!co){
+    document.getElementById('homeTiles').innerHTML = ORG.map(c => `
+      <a class="tile" href="#/${c.id}">
+        <div class="t">${escH(c.name)}</div>
+        <div class="chips">${c.units.map(u => `<span class="chip ${u.view?'live':''}">${escH(u.name)}</span>`).join('')}</div>
+        ${c.units.map(unitStat).join('')}
+      </a>`).join('');
+    document.getElementById('view-home').hidden = false;
+  } else if(!un){
+    crumbs.push([co.name]);
+    document.getElementById('companyBrand').textContent = '';
+    document.getElementById('companyTitle').textContent = co.name;
+    document.getElementById('unitTiles').innerHTML = co.units.map(u => `
+      <a class="tile ${u.view?'':'off'}" href="#/${co.id}/${u.id}">
+        <div class="t">${escH(u.name)} <span class="tag ${u.view?'live':''}">${u.view?'운영 중':'준비 중'}</span></div>
+        ${u.desc? `<div class="d">${escH(u.desc)}</div>`:''}
+        ${unitStat(u)}
+      </a>`).join('');
+    document.getElementById('view-company').hidden = false;
+  } else {
+    crumbs.push([co.name, `#/${co.id}`], [un.name]);
+    if(un.view){ document.getElementById(un.view).hidden = false; }
+    else {
+      document.getElementById('soonBrand').textContent = co.name;
+      document.getElementById('soonTitle').textContent = un.name;
+      document.getElementById('soonBack').href = `#/${co.id}`;
+      document.getElementById('view-soon').hidden = false;
+    }
+  }
+  document.getElementById('crumbs').innerHTML = crumbs.map(([t, h]) => `<li>${h? `<a href="${h}">${escH(t)}</a>` : escH(t)}</li>`).join('');
+  document.title = (un ? un.name + ' · ' : co ? co.name + ' · ' : '') + 'HC Port Watch';
+  window.scrollTo(0, 0);
+}
+function initPortal(){ window.addEventListener('hashchange', route); route(); }
 
 function startApp(D){
 const H = 3600e3, DAY = 24*H;
@@ -287,6 +415,7 @@ const working = calls.filter(c=>c.status==='working');
 const in24 = calls.filter(c=>c.status!=='departed' && !c._ata && c._eta && c._eta < now+DAY);
 const in7 = calls.filter(c=>c.status!=='departed' && !c._ata && c._eta && c._eta < now+7*DAY);
 const vessels = new Set(calls.map(c=>c.vessel));
+CLS_SUMMARY = { working: working.length, in24: in24.length };
 const box = (l,v,s)=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
 document.getElementById('kpis').innerHTML =
   box('지금 접안 중', working.length, '척 (작업중)') +
