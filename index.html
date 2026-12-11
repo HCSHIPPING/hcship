@@ -84,7 +84,6 @@ html,body{overflow-x:clip}
 .lock-box button{font:inherit;font-weight:700;padding:11px;border:0;border-radius:9px;background:var(--sea-2);color:#fff;cursor:pointer;letter-spacing:.02em}
 .lock-box button:hover{background:var(--sea-3)}
 .lock-box button:disabled{opacity:.6;cursor:default}
-.remember{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
 .lock-msg{min-height:1.4em;font-size:13px;color:var(--hull)}
 /* ===== 상단 메뉴 (흰 헤더 + 마우스를 올리면 전체 하위메뉴가 펼쳐짐) ===== */
 .bleed{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding-left:max(16px, calc(50vw - 624px));padding-right:max(16px, calc(50vw - 624px))}
@@ -364,12 +363,10 @@ footer a{color:var(--accent)}
     <div class="tagline">TOTAL SERVICE SHIPPING COMPANY</div>
     <div class="big">HC GROUP<br>PORTAL SYSTEM</div>
   </div>
-  <form id="lockForm" class="lock-box" autocomplete="on">
+  <form id="lockForm" class="lock-box" autocomplete="off">
     <h2>로그인</h2>
     <p class="dim">에이치씨해운(주) · 에이치씨진성(주) 내부 업무용 사이트입니다.</p>
-    <input type="text" name="username" value="HC SHIPPING & JINSUNG PORTAL" autocomplete="username" hidden>
-    <input id="pw" type="password" autocomplete="current-password" placeholder="비밀번호" required>
-    <label class="remember"><input type="checkbox" id="remember" checked> 이 기기에서 비밀번호 기억하기</label>
+    <input id="pw" type="password" autocomplete="off" placeholder="비밀번호" required>
     <button type="submit">들어가기</button>
     <div id="lockMsg" class="lock-msg" role="alert"></div>
   </form>
@@ -384,7 +381,7 @@ footer a{color:var(--accent)}
       </a>
       <nav class="menu" id="menu" aria-label="전체 메뉴"></nav>
       <div class="util">
-        <button type="button" id="logout" class="lockbtn" title="이 기기에 저장된 비밀번호를 지우고 잠급니다">잠금</button>
+        <button type="button" id="logout" class="lockbtn" title="화면을 잠그고 비밀번호 입력 화면으로 돌아갑니다">잠금</button>
         <button type="button" id="burger" class="burger" aria-label="전체 메뉴 열기" aria-expanded="false"><i></i></button>
       </div>
     </div>
@@ -568,12 +565,10 @@ footer a{color:var(--accent)}
 const SALT = 'hc-port-watch-v1', ITER = 200000, KEY_STORE = 'hcpw_key';
 const enc = new TextEncoder();
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const b64e = a => btoa(String.fromCharCode(...a));
 const lock = document.getElementById('lock'), wrap = document.querySelector('.wrap');
 const msg = document.getElementById('lockMsg');
 const store = {
   get(){ try { return localStorage.getItem(KEY_STORE); } catch(e){ return null; } },
-  set(v){ try { localStorage.setItem(KEY_STORE, v); } catch(e){} },
   del(){ try { localStorage.removeItem(KEY_STORE); } catch(e){} }
 };
 async function deriveKey(pw){
@@ -618,8 +613,7 @@ document.getElementById('logout').onclick = () => { store.del(); location.reload
   if(!window.BERTH_ENC || !window.crypto || !crypto.subtle){
     lock.hidden = false; msg.textContent = '데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.'; return;
   }
-  const saved = store.get();
-  if(saved){ try { const raw = b64d(saved); return open(await decrypt(raw), raw); } catch(e){ store.del(); } }
+  store.del();   // 비밀번호 기억 기능 삭제: 예전에 이 기기에 저장해 둔 열쇠도 지움 (사이트를 열 때마다 비밀번호 입력)
   lock.hidden = false;
   document.getElementById('pw').focus();
   document.getElementById('lockForm').onsubmit = async ev => {
@@ -628,7 +622,7 @@ document.getElementById('logout').onclick = () => { store.del(); location.reload
     try {
       const raw = await deriveKey(document.getElementById('pw').value);
       const D = await decrypt(raw);
-      if(document.getElementById('remember').checked) store.set(b64e(raw));
+      document.getElementById('pw').value = '';
       msg.textContent = ''; open(D, raw);
     } catch(e){
       msg.textContent = '비밀번호가 올바르지 않습니다.'; btn.disabled = false;
