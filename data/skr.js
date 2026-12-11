@@ -5,7 +5,7 @@ window.BERTH_DATA = {
   "from": "2026-12-04",
   "to": "2027-01-10"
  },
- "updated_at": "2026-12-11T09:53:09+09:00",
+ "updated_at": "2026-12-11T09:57:02+09:00",
  "count": 60,
  "calls": [
   {
@@ -25,7 +25,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "KJS1",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "감만",
@@ -44,7 +45,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "SKX2",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "감만",
@@ -63,7 +65,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "SKX1",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -82,7 +85,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "SKX1",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "감만",
@@ -101,7 +105,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "FEM",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "감만",
@@ -120,7 +125,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "NKX",
-   "quarantine": "검역"
+   "quarantine": "검역",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -139,7 +145,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "PVS2",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -158,7 +165,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "PVS2",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -177,7 +185,20 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "PVS2",
-   "quarantine": ""
+   "quarantine": "",
+   "work": {
+    "progress": 71,
+    "discharge": {
+     "total": 370,
+     "done": 370,
+     "remain": 0
+    },
+    "load": {
+     "total": 479,
+     "done": 230,
+     "remain": 249
+    }
+   }
   },
   {
    "terminal": "신선대",
@@ -196,7 +217,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "JSW1",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -215,7 +237,20 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "BTS",
-   "quarantine": ""
+   "quarantine": "",
+   "work": {
+    "progress": 92,
+    "discharge": {
+     "total": 697,
+     "done": 697,
+     "remain": 0
+    },
+    "load": {
+     "total": 885,
+     "done": 764,
+     "remain": 121
+    }
+   }
   },
   {
    "terminal": "신선대",
@@ -234,7 +269,20 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "KXS1",
-   "quarantine": "검역"
+   "quarantine": "검역",
+   "work": {
+    "progress": 86,
+    "discharge": {
+     "total": 765,
+     "done": 765,
+     "remain": 0
+    },
+    "load": {
+     "total": 698,
+     "done": 486,
+     "remain": 212
+    }
+   }
   },
   {
    "terminal": "신선대",
@@ -253,7 +301,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "SETO4",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -272,7 +321,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "KST",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -291,7 +341,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "CKX1",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -310,7 +361,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "BSS1",
-   "quarantine": "검역"
+   "quarantine": "검역",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -329,7 +381,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "KJS1",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -348,7 +401,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "SKX1",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "감만",
@@ -367,7 +421,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "THS4",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -386,7 +441,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "SKX1",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -405,7 +461,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "PCI2",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -424,7 +481,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "PCI",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -443,7 +501,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "KQS",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "감만",
@@ -462,7 +521,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "SKX2",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "감만",
@@ -481,7 +541,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "NKX",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -500,7 +561,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "ETC",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -519,7 +581,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "PVS2",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -538,7 +601,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "KHS1",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -557,7 +621,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "PVS2",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -576,7 +641,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "SKX1",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -595,7 +661,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "JSW1",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -614,7 +681,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "NTX",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -633,7 +701,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "PVS2",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -652,7 +721,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "KXS1",
-   "quarantine": "검역"
+   "quarantine": "검역",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -671,7 +741,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "BTS",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -690,7 +761,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "SETO4",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -709,7 +781,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "THS3",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -728,7 +801,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "PVS2",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -747,7 +821,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "KQS",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -766,7 +841,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "KJS1",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -785,7 +861,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "SKX1",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -804,7 +881,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "BSS1",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -823,7 +901,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "PCI2",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -842,7 +921,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "PVS2",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -861,7 +941,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "CKX1",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "감만",
@@ -880,7 +961,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "SKX2",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -899,7 +981,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "SKX1",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "감만",
@@ -918,7 +1001,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "THS4",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -937,7 +1021,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "PVS2",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -956,7 +1041,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "PVS2",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -975,7 +1061,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "BTS",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "감만",
@@ -994,7 +1081,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "NKX",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -1013,7 +1101,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "SKX1",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "감만",
@@ -1032,7 +1121,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "FEM",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -1051,7 +1141,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "JSW1",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -1070,7 +1161,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "PVS2",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -1089,7 +1181,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "KXS1",
-   "quarantine": "검역"
+   "quarantine": "검역",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -1108,7 +1201,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "THS3",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -1127,7 +1221,8 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "SKX1",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
   },
   {
    "terminal": "신선대",
@@ -1146,7 +1241,70 @@ window.BERTH_DATA = {
    "shifting": 0,
    "transship": 0,
    "route": "THS3",
-   "quarantine": ""
+   "quarantine": "",
+   "work": null
+  }
+ ],
+ "work": [
+  {
+   "terminal": "신선대",
+   "berth": "1",
+   "voyage": "SWMM-2026-4",
+   "vessel": "SAWASDEE MIMOSA",
+   "operator": "SKR",
+   "progress": 92,
+   "eta": "2026-12-10T05:00:00+09:00",
+   "etd": "2026-12-11T13:00:00+09:00",
+   "discharge": {
+    "total": 697,
+    "done": 697,
+    "remain": 0
+   },
+   "load": {
+    "total": 885,
+    "done": 764,
+    "remain": 121
+   }
+  },
+  {
+   "terminal": "신선대",
+   "berth": "3",
+   "voyage": "NBTD-2026-21",
+   "vessel": "NINGBO TRADER",
+   "operator": "SKR",
+   "progress": 71,
+   "eta": "2026-12-07T16:00:00+09:00",
+   "etd": "2026-12-11T17:00:00+09:00",
+   "discharge": {
+    "total": 370,
+    "done": 370,
+    "remain": 0
+   },
+   "load": {
+    "total": 479,
+    "done": 230,
+    "remain": 249
+   }
+  },
+  {
+   "terminal": "신선대",
+   "berth": "4",
+   "voyage": "SWSI-2026-34",
+   "vessel": "SAWASDEE SIRIUS",
+   "operator": "SKR",
+   "progress": 86,
+   "eta": "2026-12-10T09:00:00+09:00",
+   "etd": "2026-12-11T16:00:00+09:00",
+   "discharge": {
+    "total": 765,
+    "done": 765,
+    "remain": 0
+   },
+   "load": {
+    "total": 698,
+    "done": 486,
+    "remain": 212
+   }
   }
  ]
 };
