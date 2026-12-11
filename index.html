@@ -393,16 +393,8 @@ footer a{color:var(--accent)}
   <div id="view-home" class="view" hidden>
     <div class="mv bleed" id="mv">
       <div class="slide s1 on bleed"><div class="txt">
-        <h1 class="big">Total Service<br>Shipping <span class="red">Company</span></h1>
+        <h1 class="big">HC Group<br>Portal <span class="red">System</span></h1>
         <p>에이치씨해운(주) · 에이치씨진성(주)</p>
-      </div></div>
-      <div class="slide s2 bleed"><div class="txt">
-        <h1 class="big">HC Shipping<br>&amp; Jinsung <span class="red">Portal</span></h1>
-        <p>두 회사의 업무 현황을 한곳에서 확인합니다.</p>
-      </div></div>
-      <div class="slide s3 bleed"><div class="txt">
-        <h1 class="big">Machinery<br>&amp; Hull <span class="red">Cleaning</span></h1>
-        <p>선박의 기관·선체 클리닝부터 조선소, 폐기물 수거까지.</p>
       </div></div>
       <div class="sea-line"></div>
         <svg class="ship" viewBox="0 0 520 210" role="img" aria-label="유조선 일러스트">
@@ -434,10 +426,6 @@ footer a{color:var(--accent)}
           <!-- 선수 물보라 -->
           <path d="M488 158 q10 -6 22 -2 q-8 8 -26 10 z" fill="rgba(255,255,255,.75)"/>
         </svg>
-      <div class="ctrl" id="mvCtrl">
-        <button class="dot on" aria-label="1번 화면"></button><button class="dot" aria-label="2번 화면"></button><button class="dot" aria-label="3번 화면"></button>
-        <button class="pause" id="mvPause" aria-label="일시정지">❚❚</button>
-      </div>
       <div class="scroll">SCROLL</div>
     </div>
 
@@ -659,20 +647,6 @@ function buildQuick(){
   document.getElementById('quick').innerHTML = q.map(([sec, t, n, ic]) => `
     <li><a href="#/hcshipping/cls-korea/${sec}"><span class="qi">${ic}${n!=='' ? `<b>${n}</b>` : ''}</span>${t}</a></li>`).join('');
 }
-let mvTimer = null;
-function initSlider(){
-  const slides = [...document.querySelectorAll('#mv .slide')], dots = [...document.querySelectorAll('#mv .dot')];
-  const pauseBtn = document.getElementById('mvPause');
-  let i = 0, playing = true;
-  const go = n => { i = (n + slides.length) % slides.length;
-    slides.forEach((s, k) => s.classList.toggle('on', k === i)); dots.forEach((d, k) => d.classList.toggle('on', k === i)); };
-  const play = () => { clearInterval(mvTimer); if(playing) mvTimer = setInterval(() => go(i + 1), 6000); };
-  dots.forEach((d, k) => d.addEventListener('click', () => { go(k); play(); }));
-  pauseBtn.addEventListener('click', () => { playing = !playing; pauseBtn.textContent = playing ? '❚❚' : '▶';
-    pauseBtn.setAttribute('aria-label', playing ? '일시정지' : '재생'); play(); });
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ playing = false; pauseBtn.textContent = '▶'; }
-  play();
-}
 function route(){
   const p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   document.querySelectorAll('.view').forEach(v => v.hidden = true);
@@ -721,7 +695,7 @@ function route(){
     window.scrollTo({top, behavior:'smooth'});
   } else window.scrollTo(0, 0);
 }
-function initPortal(){ buildMenu(); initSlider(); window.addEventListener('hashchange', route); route(); }
+function initPortal(){ buildMenu(); window.addEventListener('hashchange', route); route(); }
 
 function startApp(D){
 const H = 3600e3, DAY = 24*H;
