@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""BCT(부산컨테이너터미널) 정보서비스의 선석 배정현황(목록)에서 선사코드 MSC·HAS 모선을 수집해
+"""BCT(부산컨테이너터미널) 정보서비스의 선석 배정현황(목록)에서 선사코드 SKR·HAS(시노코·흥아) 모선을 수집해
 사이트 비밀번호로 암호화한 data/bct.enc.js 로 저장합니다. (평문 데이터는 저장하지 않음)
 
 작업 중인 모선은 '본선 작업 현황'의 QC별 완료·잔여량을 합쳐 작업률(%)도 함께 넣습니다.
 GitHub Actions에서 주기적으로 실행됩니다. 필요 패키지: cryptography
   SITE_PASSWORD=... python scripts/fetch_bct.py
-  BCT_OPER_CD=MSC,HAS DAYS_BACK=7 DAYS_AHEAD=30 SITE_PASSWORD=... python scripts/fetch_bct.py
+  BCT_OPER_CD=SKR,HAS DAYS_BACK=7 DAYS_AHEAD=30 SITE_PASSWORD=... python scripts/fetch_bct.py
 
 사이트: https://info.bct2-4.com/infoservice/index.html (Nexacro 화면, 데이터는 /nxCtr.do 로 XML 조회)
 암호화 형식은 scripts/fetch_bptc.py 와 같습니다.
@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fetch_bptc import KST, encrypt  # noqa: E402  (같은 암호화 형식 사용)
 
 BASE = "https://info.bct2-4.com"
-OPERS = [s.strip().upper() for s in os.environ.get("BCT_OPER_CD", "MSC,HAS").split(",") if s.strip()]
+OPERS = [s.strip().upper() for s in os.environ.get("BCT_OPER_CD", "SKR,HAS").split(",") if s.strip()]
 DAYS_BACK = int(os.environ.get("DAYS_BACK", "7"))
 DAYS_AHEAD = int(os.environ.get("DAYS_AHEAD", "30"))
 UA = "Mozilla/5.0 (berth-status-dashboard)"

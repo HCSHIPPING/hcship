@@ -7,7 +7,7 @@
 ├─ 에이치씨해운(주)
 │   ├─ MT OCEAN ACE 11호 업무   (준비 중)
 │   └─ CLS KOREA호 업무          → SINOKOR 선대 현황  (#/hcshipping/cls-korea)
-│                                  MSC·HAS 선대 현황   (#/hcshipping/cls-korea/bct)
+│                                  SINOKOR 선대 현황 · BCT (#/hcshipping/cls-korea/bct)
 └─ 에이치씨진성(주)
     ├─ 오리엔트조선소            (준비 중)
     ├─ 삼성중공업                (준비 중)
@@ -20,8 +20,8 @@
 BPTC(신선대·감만 터미널) 정보조회서비스의 **선석배정 현황(T)** 과 메인 화면 **본선작업현황**에서
 선사코드 `SKR` 모선을 5분마다 자동 수집해 GitHub Pages 한 페이지로 보여줍니다.
 
-같은 화면의 **MSC · HAS** 탭은 BCT(부산컨테이너터미널) 정보서비스의 **선석 배정현황(목록)** 과
-**본선 작업 현황**(QC별 완료·잔여량)에서 선사코드 `MSC`, `HAS` 모선을 같은 방식으로 수집합니다.
+같은 화면의 **SINOKOR · BCT** 탭은 BCT(부산컨테이너터미널) 정보서비스의 **선석 배정현황(목록)** 과
+**본선 작업 현황**(QC별 완료·잔여량)에서 선사코드 `SKR`, `HAS`(흥아) 모선을 같은 방식으로 수집합니다.
 
 - 지금 접안 중인 선박 (본선 작업률 %, 양하·적하 완료/잔여, 출항까지 남은 시간)
 - 선석별 타임라인 (어제 ~ 7일 후)
@@ -34,7 +34,7 @@ BPTC(신선대·감만 터미널) 정보조회서비스의 **선석배정 현황
 | `index.html` | 대시보드 (외부 라이브러리 없음) |
 | `data/skr.enc.js`, `data/bct.enc.js` | 수집된 데이터 (암호화, 배포 때마다 생성) |
 | `scripts/fetch_bptc.py` | BPTC SKR 수집 스크립트 (GitHub Actions에서 실행) |
-| `scripts/fetch_bct.py` | BCT MSC·HAS 수집 스크립트 (`BCT_OPER_CD=MSC,HAS`) |
+| `scripts/fetch_bct.py` | BCT SKR·HAS 수집 스크립트 (`BCT_OPER_CD=SKR,HAS`) |
 | `scripts/fetch_bptc.ps1` | 같은 수집을 Windows에서 수동 실행할 때 |
 | `.github/workflows/update.yml` | 5분마다 수집 → Pages 배포 |
 
@@ -46,5 +46,5 @@ BPTC(신선대·감만 터미널) 정보조회서비스의 **선석배정 현황
 
 다른 선사도 보려면 워크플로의 실행 단계에 `env: OPER_CD: XXX` 를 넣으면 됩니다.
 
-> 참고: SINOKOR 데이터는 BPTC 운영 터미널(신선대·감만), MSC·HAS 데이터는 BCT 에 기항하는 항차만 포함합니다.
+> 참고: SINOKOR 데이터는 BPTC 운영 터미널(신선대·감만), BCT 탭 데이터는 BCT 에 기항하는 항차만 포함합니다.
 > 다른 터미널(PNC, HJNC, HPNT, BNCT 등)·해외 기항지 일정은 포함되지 않습니다.
