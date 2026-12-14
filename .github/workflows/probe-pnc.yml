@@ -8,14 +8,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: |
-          curl -sS -m 30 -A "Mozilla/5.0 (berth-status-dashboard)" -o p.html -w "HTTP %{http_code} %{size_download}\n" "https://svc.pncport.com/info/CMS/Ship/Info.pnc?mCode=MN014" || true
-          grep -oE "<title>[^<]*" p.html | head -1
-          echo "--- forms/inputs/selects"
-          grep -oE '<form[^>]*>|<input[^>]*name="[^"]*"[^>]*>|<select[^>]*name="[^"]*"[^>]*>' p.html | head -30
-          echo "--- table head"
-          grep -oE '<th[^>]*>[^<]{0,40}' p.html | head -40
-          echo "--- rows"
-          sed -n '/<tbody/,/<\/tbody>/p' p.html | tr -d '\r\n' | sed 's#</tr>#\n#g' | sed 's/<[^>]*>/|/g; s/[[:space:]]\+/ /g; s/|[ |]*|/|/g' | head -8
-          echo "--- SKR/HAS rows"
-          sed -n '/<tbody/,/<\/tbody>/p' p.html | tr -d '\r\n' | sed 's#</tr>#\n#g' | sed 's/<[^>]*>/|/g; s/[[:space:]]\+/ /g; s/|[ |]*|/|/g' | grep -E "SKR|HAS" | head -8
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet cryptography
+      - run: python scripts/fetch_pnc.py --dry
