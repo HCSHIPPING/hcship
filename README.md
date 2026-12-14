@@ -6,9 +6,10 @@
 메인
 ├─ 에이치씨해운(주)
 │   ├─ MT OCEAN ACE 11호 업무   (준비 중)
-│   └─ CLS KOREA호 업무          → SINOKOR 선대 현황  (#/hcshipping/cls-korea)
+│   ├─ CLS KOREA호 업무          → SINOKOR 선대 현황  (#/hcshipping/cls-korea)
 │                                  SINOKOR 선대 현황 · BCT (#/hcshipping/cls-korea/bct)
 │                                  SINOKOR 선대 현황 · PNC (#/hcshipping/cls-korea/pnc)
+│   └─ 환율조회                  → 하나은행 고시환율 USD (#/hcshipping/fx)
 └─ 에이치씨진성(주)
     ├─ 오리엔트조선소            (준비 중)
     ├─ 삼성중공업                (준비 중)
@@ -32,13 +33,21 @@ BPTC(신선대·감만 터미널) 정보조회서비스의 **선석배정 현황
 - 항차별 스케줄 표 / 선박별 요약 (검색·필터·정렬)
 - 조회 범위: 오늘 기준 **7일 전 ~ 30일 후**
 
+## 환율조회 · 하나은행 USD
+
+하나은행 고시환율에서 USD 환율을 5분마다 수집해 **10일 전 ~ 오늘**을 한 화면(추이 차트 + 일자별 표)에서 비교합니다.
+- 일자별: 하나은행 *기간환율변동* 의 **최초 고시회차** 환율 (매매기준율, 현찰 사실/파실 때, 송금 보낼/받을 때)
+- 오늘 현재: *일중환율변동* 의 **최신 고시회차** 환율
+- 전일 대비는 직전 영업일 매매기준율과 비교해 계산
+
 ## 구성
 | 파일 | 역할 |
 |---|---|
 | `index.html` | 대시보드 (외부 라이브러리 없음) |
-| `data/skr.enc.js`, `data/bct.enc.js`, `data/pnc.enc.js` | 수집된 데이터 (암호화, 배포 때마다 생성) |
+| `data/skr.enc.js`, `data/bct.enc.js`, `data/pnc.enc.js`, `data/fx.enc.js` | 수집된 데이터 (암호화, 배포 때마다 생성) |
 | `scripts/fetch_bptc.py` | BPTC SKR·HAS 수집 스크립트 (`OPER_CD=SKR,HAS`) |
 | `scripts/fetch_bct.py` | BCT SKR·HAS 수집 스크립트 (`BCT_OPER_CD=SKR,HAS`) |
+| `scripts/fetch_fx.py` | 하나은행 USD 환율 수집 스크립트 (`FX_DAYS=10`) |
 | `scripts/fetch_pnc.py` | PNC SKR·HAS 수집 스크립트 (`PNC_OPER_CD=SKR,HAS`) |
 | `scripts/fetch_bptc.ps1` | 같은 수집을 Windows에서 수동 실행할 때 |
 | `.github/workflows/update.yml` | 5분마다 수집 → Pages 배포 |
