@@ -126,6 +126,11 @@ def main():
     # 한 번에 가장 많이 보이도록 ROWCOUNT 선택지 중 최댓값 사용
     first = fetch(start, end, OPERS[0], "100")
     rc = rowcount_options(first)
+    if DRY:   # 진단: 선사 조건 없이 전체 조회 결과와 비교
+        allrows = parse(fetch(start, end, "", rc))
+        from collections import Counter
+        print(f"[전체] 표 {len(allrows)}행, 운항선사별 {dict(Counter(r['operator'].strip() for r in allrows))}")
+        print("[전체] 첫 행:", allrows[0] if allrows else None)
     calls, seen = [], set()
     for oper in OPERS:
         page = first if (oper == OPERS[0] and rc == "100") else fetch(start, end, oper, rc)
