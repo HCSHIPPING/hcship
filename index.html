@@ -344,6 +344,23 @@ tr:hover td{background:var(--accent-soft)}
 .pg button.on{background:var(--sea-2);border-color:var(--sea-2);color:#fff;font-weight:600}
 .pg button:disabled{opacity:.4;cursor:default}
 .dim{color:var(--muted)}
+/* 환율조회 */
+.fx-up{color:var(--hull)} .fx-dn{color:var(--s-plan)} .fx-eq{color:var(--muted)}
+.fxc{position:relative}
+.fxc svg{display:block;width:100%;height:300px;overflow:visible}
+.fxc .gl{stroke:var(--line);stroke-width:1}
+.fxc .ax{fill:var(--muted);font-size:11.5px}
+.fxc .ln{fill:none;stroke:var(--s-plan);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.fxc .pt{fill:var(--s-plan);stroke:var(--panel);stroke-width:2}
+.fxc .ref{stroke:var(--hull);stroke-width:1.5;stroke-dasharray:5 4}
+.fxc .reft{fill:var(--hull);font-size:11.5px;font-weight:700}
+.fxc .lbl{fill:var(--ink);font-size:12px;font-weight:700}
+.fxc .hl{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+.fxc .hit{fill:transparent;cursor:crosshair}
+.fxtip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:8px;padding:7px 10px;font-size:12.5px;white-space:nowrap;transform:translate(-50%,-110%)}
+.fxtip b{font-size:14px}
+#fx-table tr.now td{background:var(--hull-soft);font-weight:700}
+#fx-table td.num{font-variant-numeric:tabular-nums}
 /* CLS KOREA 보드 전환 (SINOKOR·BPTC / BCT / PNC) */
 .bsw{display:flex;justify-content:center;gap:6px;margin:40px auto -16px;padding:5px;width:max-content;max-width:100%;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
 .bsw a{padding:9px 20px;border-radius:9px;color:var(--muted);text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
@@ -678,12 +695,36 @@ footer a{color:var(--accent)}
   </div>
   </div>
 
+  <!-- 에이치씨해운(주) > 환율조회 -->
+  <div id="view-fx" class="view" hidden>
+  <div class="stitle">
+    <h3>USD 환율 조회</h3>
+    <p>하나은행 고시환율 · 미국 달러(USD) · 10일 전 ~ 오늘 비교</p>
+    <div class="meta">데이터 갱신 <b id="fx-updated">-</b> · 조회기간 <span id="fx-period">-</span></div>
+    <div class="autoref"><i></i>5분마다 자동 새로고침 · <b>-</b></div>
+  </div>
+  <div class="kpis" id="fx-kpis"></div>
+  <section>
+    <h2>매매기준율 추이 <span class="cnt">일자별 최초 고시 기준 · 점에 마우스를 올리면 상세 · 빨간 점선 = 오늘 현재</span></h2>
+    <div class="fxc" id="fx-chart"></div>
+  </section>
+  <section>
+    <h2>일자별 환율 비교 <span class="cnt">단위: 원 · 최초 고시회차 (맨 위 줄은 오늘 최신 회차)</span></h2>
+    <div class="tbl-scroll" id="fx-table"></div>
+  </section>
+  <p class="src">
+    출처: <a href="https://www.kebhana.com/cont/mall/mall15/mall1501/index.jsp" target="_blank" rel="noopener">하나은행 환율조회 · 고시환율</a>
+    (기간환율변동 · 일중환율변동) · 전일 대비 = 직전 영업일 매매기준율과 비교 · 5분마다 자동 갱신
+  </p>
+  </div>
+
   <footer><span class="en">HC GROUP PORTAL SYSTEM</span> · 에이치씨해운(주) · 에이치씨진성(주) 내부 업무용</footer>
 </div>
 
 <script src="data/skr.enc.js"></script>
 <script src="data/bct.enc.js"></script>
 <script src="data/pnc.enc.js"></script>
+<script src="data/fx.enc.js"></script>
 <script>
 // ---- 비밀번호 잠금 (데이터는 AES-256-CBC 로 암호화되어 있음, 키 = PBKDF2-SHA256) ----
 (function(){
@@ -708,7 +749,7 @@ async function decrypt(raw, E = window.BERTH_ENC){
 // ---- 5분마다 새 데이터 자동 반영 ----
 const REFRESH_MS = 5 * 60 * 1000;
 let curKey = null, lastCheck = 0;
-const lastUpdated = {skr:null, bct:null, pnc:null};
+const lastUpdated = {skr:null, bct:null, pnc:null, fx:null};
 async function loadEnc(file){
   const txt = await (await fetch(`data/${file}?t=` + Date.now(), {cache:'no-store'})).text();
   return JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
@@ -716,7 +757,8 @@ async function loadEnc(file){
 // 보드 하나를 새 데이터로 그림 (갱신시각이 같으면 건너뜀)
 function show(b, D){
   if(D.updated_at === lastUpdated[b]) return;
-  lastUpdated[b] = D.updated_at; startApp(D, BOARDS[b]);
+  lastUpdated[b] = D.updated_at;
+  if(b === 'fx'){ FX_LAST = D; renderFx(D); } else startApp(D, BOARDS[b]);
 }
 async function refresh(){
   if(!curKey) return;
@@ -724,7 +766,8 @@ async function refresh(){
   const res = await Promise.allSettled([
     loadEnc('skr.enc.js').then(E => decrypt(curKey, E)).then(D => show('skr', D)),
     loadEnc('bct.enc.js').then(E => decrypt(curKey, E)).then(D => show('bct', D)),
-    loadEnc('pnc.enc.js').then(E => decrypt(curKey, E)).then(D => show('pnc', D))
+    loadEnc('pnc.enc.js').then(E => decrypt(curKey, E)).then(D => show('pnc', D)),
+    loadEnc('fx.enc.js').then(E => decrypt(curKey, E)).then(D => show('fx', D))
   ]);
   setChecked(res.every(r => r.status === 'fulfilled'));
 }
@@ -740,6 +783,8 @@ async function open(D, raw){
   if(window.PNC_ENC){ try { show('pnc', await decrypt(raw, window.PNC_ENC)); } catch(e){} }
   if(!lastUpdated.bct) BOARDS.bct.empty();
   if(!lastUpdated.pnc) BOARDS.pnc.empty();
+  if(window.FX_ENC){ try { show('fx', await decrypt(raw, window.FX_ENC)); } catch(e){} }
+  if(!lastUpdated.fx) document.getElementById('fx-kpis').innerHTML = '<div class="empty">환율 데이터를 아직 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</div>';
   initPortal();
   refresh();                                   // 처음 열 때도 최신 파일을 한 번 더 확인 (브라우저 캐시 대비)
   setInterval(() => { if(!document.hidden) refresh(); }, REFRESH_MS);
@@ -780,6 +825,7 @@ const ICONS = {
   container: svgI('<path d="M3 20h26l-3 5H6z"/><path d="M6 20v-8h4v8"/><rect x="12" y="15" width="5" height="5"/><rect x="17" y="15" width="5" height="5"/><rect x="22" y="15" width="5" height="5"/><rect x="14.5" y="10" width="5" height="5"/><rect x="19.5" y="10" width="5" height="5"/>' + WAVE),
   shipyard: svgI('<path d="M9 27V5"/><path d="M9 5h17"/><path d="M9 9l5-4"/><path d="M23 5v9"/><rect x="20" y="14" width="6" height="4"/><path d="M4 27h24"/><path d="M6 27l3-5 3 5"/>'),
   waste: svgI('<path d="M7 10h18"/><path d="M13 10V7h6v3"/><path d="M9 10l1.5 17h11L23 10"/><path d="M14 15v7M18 15v7"/>'),
+  fx: svgI('<circle cx="16" cy="16" r="11"/><path d="M19.5 11.5c-.8-1-2-1.5-3.5-1.5-2 0-3.5 1-3.5 2.8 0 3.8 7.5 2 7.5 6 0 1.8-1.6 3-3.8 3-1.6 0-3-.6-3.9-1.7"/><path d="M16 7.5V10M16 22v2.5"/>'),
   group: svgI('<path d="M16 4v18"/><path d="M11 9h10"/><circle cx="16" cy="6" r="2"/><path d="M6 18c0 5 4.5 8 10 8s10-3 10-8"/><path d="M4 20l2-2 2 2M24 20l2-2 2 2"/>')
 };
 const ORG = [
@@ -787,7 +833,9 @@ const ORG = [
     { id:'ocean-ace-11', name:'MT OCEAN ACE 11호 업무', en:'Tanker operation', icon:'tanker',
       desc:'실시간 선박 위치(AIS) · 선박 제원', view:'view-ocean' },
     { id:'cls-korea', name:'CLS KOREA호 업무', en:'Container fleet · SINOKOR', icon:'container',
-      desc:'SINOKOR 선대 운항 스케줄 · 부산 터미널(BPTC·BCT·PNC) 접안 · 본선 작업현황', view:'view-cls' }
+      desc:'SINOKOR 선대 운항 스케줄 · 부산 터미널(BPTC·BCT·PNC) 접안 · 본선 작업현황', view:'view-cls' },
+    { id:'fx', name:'환율조회', en:'Exchange rate · USD', icon:'fx',
+      desc:'하나은행 고시환율 USD · 10일 전 ~ 오늘 비교', view:'view-fx' }
   ]},
   { id:'hcjinsung', name:'에이치씨진성(주)', en:'HC JINSUNG', icon:'shipyard', units:[
     { id:'orient', name:'오리엔트조선소', en:'Shipyard', icon:'shipyard' },
@@ -802,7 +850,8 @@ const CARD_BG = {
   'cls-korea':     'linear-gradient(160deg,#c8202f 0%,#6d1424 45%,#0a2a4f 100%)',
   'orient':        'linear-gradient(160deg,#5c7894 0%,#2b4560 55%,#101f33 100%)',
   'samsung-heavy': 'linear-gradient(160deg,#3c6e8f 0%,#1b3d5c 55%,#0a1a2e 100%)',
-  'waste':         'linear-gradient(160deg,#2f8f6b 0%,#145045 50%,#082423 100%)'
+  'waste':         'linear-gradient(160deg,#2f8f6b 0%,#145045 50%,#082423 100%)',
+  'fx':            'linear-gradient(160deg,#c49a2c 0%,#6e5415 45%,#0a2a4f 100%)'
 };
 const bizCard = (co, u, showCo) => `
   <a class="bz" href="#/${co.id}/${u.id}" style="--g:${CARD_BG[u.id] || CARD_BG.orient}">
@@ -826,6 +875,7 @@ function buildMenu(){
         <li><a href="#/hcshipping/cls-korea/sec-table">항차별 스케줄</a></li>
         <li><a href="#/hcshipping/cls-korea/bct-sec-now">SINOKOR · BCT</a></li>
         <li><a href="#/hcshipping/cls-korea/pnc-sec-now">SINOKOR · PNC</a></li>
+        <li><a href="#/hcshipping/fx">USD 환율 (하나은행)</a></li>
         <li><a href="https://info.bptc.co.kr/content/index.jsp" target="_blank" rel="noopener">BPTC 사이트 ↗</a></li>
         <li><a href="https://info.bct2-4.com/infoservice/index.html" target="_blank" rel="noopener">BCT 사이트 ↗</a></li>
         <li><a href="https://svc.pncport.com/info/CMS/Ship/Info.pnc?mCode=MN014" target="_blank" rel="noopener">PNC 사이트 ↗</a></li>
@@ -896,6 +946,7 @@ function route(){
         document.querySelectorAll('#bsw a').forEach(a => a.classList.toggle('on', a.dataset.b === b));
       }
       if(un.view === 'view-ocean') loadOceanMap();
+      if(un.view === 'view-fx' && FX_LAST) renderFx(FX_LAST);
     } else {
       document.getElementById('soonIco').innerHTML = ICONS[un.icon];
       document.getElementById('soonTitle').textContent = un.name;
@@ -918,6 +969,79 @@ function initPortal(){
     if(!v.hidden && !document.hidden && document.activeElement !== document.getElementById('oceanMap')) loadOceanMap(true);
   }, 5 * 60 * 1000);
 }
+
+// ---- 환율조회 (하나은행 USD) ----
+function renderFx(D){
+  const $ = id => document.getElementById(id);
+  const WD = ['일','월','화','수','목','금','토'];
+  const won = v => v==null ? '-' : v.toLocaleString('ko-KR', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const chg = v => v==null ? '<span class="fx-eq">-</span>' : v>0 ? `<span class="fx-up">▲ ${won(v)}</span>` : v<0 ? `<span class="fx-dn">▼ ${won(-v)}</span>` : '<span class="fx-eq">0.00</span>';
+  const md = s => `${s.slice(5,7)}/${s.slice(8,10)} (${WD[new Date(s+'T12:00:00Z').getUTCDay()]})`;
+  const days = D.days || [], L = D.latest;
+  const u = new Date(D.updated_at), p2 = n => String(n).padStart(2,'0');
+  const k = new Date(u.getTime() + 9*3600e3);
+  $('fx-updated').textContent = `${p2(k.getUTCMonth()+1)}/${p2(k.getUTCDate())} ${p2(k.getUTCHours())}:${p2(k.getUTCMinutes())} KST`;
+  $('fx-period').textContent = `${D.period.from} ~ ${D.period.to}`;
+  const last = days[days.length-1];
+  const bases = days.map(d=>d.base).filter(v=>v!=null);
+  const hi = Math.max(...bases), lo = Math.min(...bases);
+  const hiD = days.find(d=>d.base===hi), loD = days.find(d=>d.base===lo);
+  const box = (l,v,s)=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  const today = D.period.to;
+  const lToday = L && L.date === today;
+  $('fx-kpis').innerHTML =
+    box('현재 매매기준율', L ? won(L.base) : '-', L ? `${lToday?'오늘':L.date} ${L.round}회차 ${L.time.slice(0,5)} 고시` + (last && lToday ? ` · 최초 대비 ${chg(Math.round((L.base-last.base)*100)/100)}` : '') : '최신 회차 정보 없음') +
+    box(`${last ? md(last.date) : ''} 최초 고시`, last ? won(last.base) : '-', last ? `전일 대비 ${chg(last.change)}` : '') +
+    box('기간 최고', won(hi), hiD ? md(hiD.date) : '') +
+    box('기간 최저', won(lo), loD ? md(loD.date) : '');
+
+  // 표: 최근 날짜가 위
+  const rows = [...days].reverse();
+  const tr = (lab, d, cls='') => `<tr class="${cls}"><td>${lab}</td><td class="num"><b>${won(d.base)}</b></td><td class="num">${chg(d.change)}</td>
+    <td class="num">${won(d.cash_buy)}</td><td class="num">${won(d.cash_sell)}</td><td class="num">${won(d.send)}</td><td class="num">${won(d.receive)}</td></tr>`;
+  const nowRow = L ? tr(`현재 · ${L.round}회차 ${L.time.slice(0,5)}`, {...L, change: last && lToday ? Math.round((L.base-last.base)*100)/100 : null}, 'now') : '';
+  $('fx-table').innerHTML = `<table><thead><tr><th>일자</th><th class="num">매매기준율</th><th class="num">전일 대비</th>
+    <th class="num">현찰 사실 때</th><th class="num">현찰 파실 때</th><th class="num">송금 보낼 때</th><th class="num">송금 받을 때</th></tr></thead>
+    <tbody>${nowRow}${rows.map(d=>tr(md(d.date) + (d.date===today?' · 최초':''), d)).join('')}</tbody></table>`;
+
+  // 차트: 매매기준율 (한 계열, 영업일 간격)
+  const el = $('fx-chart');
+  if(!days.length){ el.innerHTML = '<div class="empty">자료가 없습니다.</div>'; return; }
+  const W = Math.max(320, el.clientWidth || 900), Hh = 300, m = {l:62, r:86, t:18, b:30};
+  const vals = bases.concat(L ? [L.base] : []);
+  let y0 = Math.min(...vals), y1 = Math.max(...vals); const pad = Math.max(1, (y1-y0)*0.1); y0 -= pad; y1 += pad;
+  // 눈금은 1·2·2.5·5 ×10ⁿ 간격의 보기 좋은 값으로
+  const raw = (y1-y0)/4, pw = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1,2,2.5,5,10].map(x=>x*pw).find(x=>x>=raw);
+  y0 = Math.floor(y0/step)*step; y1 = Math.ceil(y1/step)*step;
+  const X = i => m.l + (days.length===1 ? (W-m.l-m.r)/2 : i*(W-m.l-m.r)/(days.length-1));
+  const Y = v => m.t + (1-(v-y0)/(y1-y0))*(Hh-m.t-m.b);
+  const ticks = []; for(let v=y0; v<=y1+1e-9; v+=step) ticks.push(v);
+  const axf = v => v.toLocaleString('ko-KR', {maximumFractionDigits: step < 1 ? 1 : 0});
+  let g = ticks.map(v=>`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${axf(v)}</text>`).join('');
+  g += days.map((d,i)=>`<text class="ax" x="${X(i)}" y="${Hh-8}" text-anchor="middle">${d.date.slice(5).replace('-','/')}</text>`).join('');
+  if(L) g += `<line class="ref" x1="${m.l}" x2="${W-m.r}" y1="${Y(L.base)}" y2="${Y(L.base)}"/><text class="reft" x="${W-m.r+6}" y="${Y(L.base)+4}">현재 ${won(L.base)}</text>`;
+  g += `<polyline class="ln" points="${days.map((d,i)=>`${X(i)},${Y(d.base)}`).join(' ')}"/>`;
+  g += days.map((d,i)=>`<circle class="pt" cx="${X(i)}" cy="${Y(d.base)}" r="4.5"/>`).join('');
+  const li = days.length-1, lyOff = L && Math.abs(Y(L.base)-Y(last.base)) < 14 ? (Y(last.base) > Y(L.base) ? 16 : -10) : 4;
+  g += `<text class="lbl" x="${X(li)+8}" y="${Y(last.base)+lyOff}">${won(last.base)}</text>`;
+  g += `<line class="hl" id="fx-hl" x1="0" x2="0" y1="${m.t}" y2="${Hh-m.b}" visibility="hidden"/>`;
+  const half = days.length>1 ? (W-m.l-m.r)/(days.length-1)/2 : (W-m.l-m.r)/2;
+  g += days.map((d,i)=>`<rect class="hit" data-i="${i}" x="${X(i)-half}" y="${m.t}" width="${half*2}" height="${Hh-m.t-m.b}"/>`).join('');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="USD 매매기준율 추이 (${days[0].date} ~ ${last.date})">${g}</svg><div class="fxtip" hidden></div>`;
+  const tip = el.querySelector('.fxtip'), hl = el.querySelector('#fx-hl'), sv = el.querySelector('svg');
+  el.querySelectorAll('.hit').forEach(r => {
+    r.addEventListener('mouseenter', () => {
+      const i = +r.dataset.i, d = days[i], sc = sv.clientWidth / W;
+      hl.setAttribute('x1', X(i)); hl.setAttribute('x2', X(i)); hl.setAttribute('visibility', 'visible');
+      tip.innerHTML = `${md(d.date)}<br>매매기준율 <b>${won(d.base)}</b><br>전일 대비 ${chg(d.change)}<br><span class="dim">현찰 ${won(d.cash_buy)} / ${won(d.cash_sell)} · 송금 ${won(d.send)} / ${won(d.receive)}</span>`;
+      tip.style.left = (X(i)*sc) + 'px'; tip.style.top = (Y(d.base)*sc) + 'px'; tip.hidden = false;
+    });
+    r.addEventListener('mouseleave', () => { tip.hidden = true; hl.setAttribute('visibility', 'hidden'); });
+  });
+}
+let FX_LAST = null;
+window.addEventListener('resize', () => { if(FX_LAST && !document.getElementById('view-fx').hidden) renderFx(FX_LAST); });
 
 // 보드 설정: SKR(BPTC) 는 기존 id 그대로, BCT 는 'bct-' 를 붙인 id 사용
 const BOARDS = {
