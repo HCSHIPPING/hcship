@@ -1,0 +1,14 @@
+name: Probe PNC access (temporary)
+on:
+  push:
+    branches: [claude/awesome-ride-b3zg6z]
+    paths: [.github/workflows/probe-pnc.yml]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          curl -sS -m 30 -A "Mozilla/5.0 (berth-status-dashboard)" -o main.html -w "HTTP %{http_code}\n" https://svc.pncport.com/info/Main.do || true
+          grep -oE "<title>[^<]*" main.html || true
+          grep -oE 'href="[^"]*\.do[^"]*"|"[^"]*[Bb]erth[^"]*"|onclick="[^"]{0,120}' main.html | sort -u | head -80 || true
