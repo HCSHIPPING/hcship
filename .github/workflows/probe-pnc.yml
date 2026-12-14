@@ -9,6 +9,16 @@ jobs:
     timeout-minutes: 5
     steps:
       - run: |
-          curl -sS -m 30 -A "Mozilla/5.0 (berth-status-dashboard)" -o main.html -w "HTTP %{http_code}\n" https://svc.pncport.com/info/Main.do || true
-          grep -oE "<title>[^<]*" main.html || true
-          grep -oE 'href="[^"]*\.do[^"]*"|"[^"]*[Bb]erth[^"]*"|onclick="[^"]{0,120}' main.html | sort -u | head -80 || true
+          for u in "ShipBerthCNew.pnc?mCode=MN105" "ShipBerthC.pnc?mCode=MN019"; do
+            echo "=================== $u"
+            curl -sS -m 30 -A "Mozilla/5.0 (berth-status-dashboard)" -o p.html -w "HTTP %{http_code} %{size_download}\n" "https://svc.pncport.com/info/CMS/Ship/$u" || true
+            grep -oE "<title>[^<]*" p.html | head -2
+            echo "--- forms/inputs/selects"
+            grep -oE '<form[^>]*>|<input[^>]*name="[^"]*"[^>]*>|<select[^>]*>|<option value="[^"]*"' p.html | head -60
+            echo "--- endpoints"
+            grep -oE "[\"'][^\"' ]*\.(do|pnc|json)[^\"' ]*[\"']|url *: *[^,]{0,100}|\\\$\.(ajax|post|get)\([^)]{0,150}" p.html | sort -u | head -40
+            echo "--- table head"
+            grep -oE '<th[^>]*>[^<]{0,40}' p.html | head -40
+            echo "--- first rows"
+            sed -n '/<tbody/,/<\/tbody>/p' p.html | sed 's/<[^>]*>/|/g; s/[[:space:]]\+/ /g' | grep -v '^[| ]*$' | head -15
+          done
