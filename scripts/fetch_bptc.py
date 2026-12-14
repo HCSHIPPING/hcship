@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""BPTC(신선대·감만) 선석배정 현황에서 선사코드(기본 SKR) 모선을 수집해
+"""BPTC(신선대·감만) 선석배정 현황에서 선사코드(기본 SKR, HAS) 모선을 수집해
 사이트 비밀번호로 암호화한 data/skr.enc.js 로 저장합니다. (평문 데이터는 저장하지 않음)
 
 GitHub Actions에서 주기적으로 실행됩니다. 필요 패키지: cryptography
   SITE_PASSWORD=... python scripts/fetch_bptc.py
-  OPER_CD=SKR DAYS_BACK=7 DAYS_AHEAD=30 SITE_PASSWORD=... python scripts/fetch_bptc.py
+  OPER_CD=SKR,HAS DAYS_BACK=7 DAYS_AHEAD=30 SITE_PASSWORD=... python scripts/fetch_bptc.py
 
 암호화 형식 (index.html 과 scripts/fetch_bptc.ps1 이 같은 형식을 사용):
   키  = PBKDF2-HMAC-SHA256(비밀번호, salt="hc-port-watch-v1", 200000회, 32바이트)
@@ -26,7 +26,8 @@ URL = "https://info.bptc.co.kr/Berth_status_text_servlet_sw_kr"
 REFERER = "https://info.bptc.co.kr/content/sw/frame/berth_status_text_frame_sw_kr.jsp?p_id=BETX_SH_KR&snb_num=2&snb_div=service"
 KST = timezone(timedelta(hours=9))
 
-OPER_CD = os.environ.get("OPER_CD", "SKR").strip().upper()
+# 쉼표로 여러 선사 지정 가능 (BPTC 조회는 선사 1개씩이라 선사마다 따로 조회해서 합침)
+OPERS = [s.strip().upper() for s in os.environ.get("OPER_CD", "SKR,HAS").split(",") if s.strip()]
 DAYS_BACK = int(os.environ.get("DAYS_BACK", "7"))
 DAYS_AHEAD = int(os.environ.get("DAYS_AHEAD", "30"))
 
@@ -54,13 +55,13 @@ NUMERIC = {"discharge", "load", "shifting", "transship"}
 TIME = {"eta", "ata", "work_done", "etd", "cargo_close"}
 
 
-def fetch(start, end):
+def fetch(start, end, oper):
     form = {
         "v_time": "term",
         "YEAR1": f"{start:%Y}", "MONTH1": f"{start:%m}", "DAY1": f"{start:%d}",
         "YEAR2": f"{end:%Y}", "MONTH2": f"{end:%m}", "DAY2": f"{end:%d}",
         "ROCD": "ALL",
-        "v_oper_cd": OPER_CD,
+        "v_oper_cd": oper,
         "ORDER": "item2",
         "v_gu": "A",
     }
@@ -183,16 +184,20 @@ def main():
     now = datetime.now(KST)
     start = (now - timedelta(days=DAYS_BACK)).date()
     end = (now + timedelta(days=DAYS_AHEAD)).date()
-    page = fetch(start, end)
-    calls = parse(page)
-    m = re.search(r"(\d+)개의 자료", page)
-    if m and int(m.group(1)) != len(calls):
-        print(f"경고: 사이트 표기 {m.group(1)}건, 파싱 {len(calls)}건", file=sys.stderr)
+    calls = []
+    for oper in OPERS:
+        page = fetch(start, end, oper)
+        got = parse(page)
+        m = re.search(r"(\d+)개의 자료", page)
+        if m and int(m.group(1)) != len(got):
+            print(f"경고: {oper} 사이트 표기 {m.group(1)}건, 파싱 {len(got)}건", file=sys.stderr)
+        calls += got
+    calls.sort(key=lambda c: c["ata"] or c["eta"] or "")
 
     # 본선 작업률 (메인 페이지) — 실패해도 스케줄은 저장
     work = []
     try:
-        work = [w for w in parse_work(fetch_main()) if w["operator"] == OPER_CD]
+        work = [w for w in parse_work(fetch_main()) if w["operator"] in OPERS]
     except Exception as e:  # noqa: BLE001
         print(f"경고: 본선작업현황 수집 실패: {e}", file=sys.stderr)
     by_key = {voyage_key(w["voyage"]): w for w in work}
@@ -202,12 +207,12 @@ def main():
 
     payload = {
         "source": "BPTC berth status (T)",
-        "operator": OPER_CD,
+        "operator": "/".join(OPERS),
         "period": {"from": start.isoformat(), "to": end.isoformat()},
         "updated_at": now.isoformat(timespec="seconds"),
         "count": len(calls),
         "calls": calls,
-        "work": work,  # 현재 작업 중인 SKR 선박 (매칭 안 된 경우 대비 원본도 보관)
+        "work": work,  # 현재 작업 중인 대상 선사 선박 (매칭 안 된 경우 대비 원본도 보관)
     }
     out = Path(__file__).resolve().parent.parent / "data"
     out.mkdir(exist_ok=True)
@@ -217,7 +222,7 @@ def main():
     # 예전 평문 파일이 남아 있으면 삭제
     for old in ("skr.json", "skr.js"):
         (out / old).unlink(missing_ok=True)
-    print(f"{OPER_CD}: {len(calls)}건 저장 ({start} ~ {end}), 작업중 {len(work)}척")
+    print(f"BPTC {'/'.join(OPERS)}: {len(calls)}건 저장 ({start} ~ {end}), 작업중 {len(work)}척")
 
 
 if __name__ == "__main__":

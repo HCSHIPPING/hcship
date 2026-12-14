@@ -18,7 +18,7 @@
 ## CLS KOREA호 업무 · SINOKOR 선대 현황
 
 BPTC(신선대·감만 터미널) 정보조회서비스의 **선석배정 현황(T)** 과 메인 화면 **본선작업현황**에서
-선사코드 `SKR` 모선을 5분마다 자동 수집해 GitHub Pages 한 페이지로 보여줍니다.
+선사코드 `SKR`, `HAS`(흥아) 모선을 5분마다 자동 수집해 GitHub Pages 한 페이지로 보여줍니다.
 
 같은 화면의 **SINOKOR · BCT** 탭은 BCT(부산컨테이너터미널) 정보서비스의 **선석 배정현황(목록)** 과
 **본선 작업 현황**(QC별 완료·잔여량)에서 선사코드 `SKR`, `HAS`(흥아) 모선을 같은 방식으로 수집합니다.
@@ -33,7 +33,7 @@ BPTC(신선대·감만 터미널) 정보조회서비스의 **선석배정 현황
 |---|---|
 | `index.html` | 대시보드 (외부 라이브러리 없음) |
 | `data/skr.enc.js`, `data/bct.enc.js` | 수집된 데이터 (암호화, 배포 때마다 생성) |
-| `scripts/fetch_bptc.py` | BPTC SKR 수집 스크립트 (GitHub Actions에서 실행) |
+| `scripts/fetch_bptc.py` | BPTC SKR·HAS 수집 스크립트 (`OPER_CD=SKR,HAS`) |
 | `scripts/fetch_bct.py` | BCT SKR·HAS 수집 스크립트 (`BCT_OPER_CD=SKR,HAS`) |
 | `scripts/fetch_bptc.ps1` | 같은 수집을 Windows에서 수동 실행할 때 |
 | `.github/workflows/update.yml` | 5분마다 수집 → Pages 배포 |
@@ -41,7 +41,7 @@ BPTC(신선대·감만 터미널) 정보조회서비스의 **선석배정 현황
 ## 처음 설정 (1회)
 1. GitHub에서 새 저장소를 만들고 이 폴더의 파일을 모두 올립니다 (`.github` 폴더 포함).
 2. 저장소 **Settings → Pages → Build and deployment → Source** 를 **GitHub Actions** 로 선택.
-3. **Actions** 탭 → *Update SKR berth data* → **Run workflow** 로 첫 실행.
+3. **Actions** 탭 → *Update berth data (SINOKOR · BPTC, BCT)* → **Run workflow** 로 첫 실행.
 4. 완료되면 `https://<계정>.github.io/<저장소>/` 에서 확인.
 
 다른 선사도 보려면 워크플로의 실행 단계에 `env: OPER_CD: XXX` 를 넣으면 됩니다.
