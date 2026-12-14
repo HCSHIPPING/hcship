@@ -1,4 +1,4 @@
-name: Update berth data (SINOKOR · BPTC, BCT)
+name: Update berth data (SINOKOR · BPTC, BCT, PNC)
 
 on:
   schedule:
@@ -47,6 +47,13 @@ jobs:
         env:
           SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
         run: python scripts/fetch_bct.py
+
+      # PNC(부산신항만) SINOKOR(SKR·HAS) 모선 — 실패해도 다른 데이터 배포는 계속
+      - name: Fetch PNC berth status (SKR, HAS) and encrypt
+        continue-on-error: true
+        env:
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+        run: python scripts/fetch_pnc.py
 
       # 공개 저장소는 60일 동안 커밋이 없으면 GitHub가 예약 실행을 멈추므로, 50일마다 빈 커밋을 남깁니다
       - name: Keep schedule alive
