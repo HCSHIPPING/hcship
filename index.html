@@ -344,7 +344,7 @@ tr:hover td{background:var(--accent-soft)}
 .pg button.on{background:var(--sea-2);border-color:var(--sea-2);color:#fff;font-weight:600}
 .pg button:disabled{opacity:.4;cursor:default}
 .dim{color:var(--muted)}
-/* CLS KOREA 보드 전환 (SINOKOR·BPTC / SINOKOR·BCT) */
+/* CLS KOREA 보드 전환 (SINOKOR·BPTC / BCT / PNC) */
 .bsw{display:flex;justify-content:center;gap:6px;margin:40px auto -16px;padding:5px;width:max-content;max-width:100%;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
 .bsw a{padding:9px 20px;border-radius:9px;color:var(--muted);text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
 .bsw a small{font-weight:600;opacity:.75;margin-left:6px;font-size:12px}
@@ -513,6 +513,7 @@ footer a{color:var(--accent)}
   <nav class="bsw" id="bsw" aria-label="선대 선택">
     <a href="#/hcshipping/cls-korea" data-b="skr">SINOKOR · BPTC<small>신선대·감만</small></a>
     <a href="#/hcshipping/cls-korea/bct" data-b="bct">SINOKOR · BCT<small>부산컨테이너터미널</small></a>
+    <a href="#/hcshipping/cls-korea/pnc" data-b="pnc">SINOKOR · PNC<small>부산신항만</small></a>
   </nav>
   <div class="board" id="board-skr">
   <div class="stitle">
@@ -621,6 +622,60 @@ footer a{color:var(--accent)}
     · 선사코드 SKR, HAS · 시각은 모두 한국시간(KST) · 5분마다 자동 갱신
   </p>
   </div>
+
+  <!-- SINOKOR 선대 (PNC 부산신항만, SKR·HAS) -->
+  <div class="board" id="board-pnc" hidden>
+  <div class="stitle">
+    <h3>SINOKOR 선대 현황 · PNC</h3>
+    <p>SINOKOR(SKR·HAS) 선대 접안·본선작업 현황 · 부산신항 PNC(부산신항만) 기준</p>
+    <div class="meta">데이터 갱신 <b id="pnc-updated">-</b> · 조회기간 <span id="pnc-period">-</span></div>
+    <div class="autoref"><i></i>5분마다 자동 새로고침 · <b>-</b></div>
+  </div>
+
+  <div class="kpis" id="pnc-kpis"></div>
+
+  <section id="pnc-sec-now">
+    <h2>지금 접안 중 <span class="cnt" id="pnc-nowCnt"></span></h2>
+    <div class="cards" id="pnc-nowCards"></div>
+  </section>
+
+  <section id="pnc-sec-tl">
+    <h2>선석 타임라인 <span class="cnt">어제 ~ 7일 후 · 막대에 마우스를 올리면 상세</span></h2>
+    <div class="tl-scroll"><div class="tl" id="pnc-timeline"></div></div>
+    <div class="legend">
+      <span style="--c:var(--s-work)">접안·작업중</span>
+      <span style="--c:var(--s-plan)">입항 예정</span>
+      <span style="--c:var(--s-wait)">입항 지연(예정시각 경과)</span>
+      <span style="--c:var(--s-done)">출항 완료</span>
+      <span style="--c:var(--now)">현재 시각</span>
+    </div>
+  </section>
+
+  <section id="pnc-sec-table">
+    <div class="tabs">
+      <button class="on" data-tab="calls">항차별 스케줄</button>
+      <button data-tab="fleet">선박별 요약</button>
+    </div>
+    <div class="filters">
+      <input id="pnc-q" type="search" placeholder="선박명 · 항차 · 항로 검색">
+      <select id="pnc-fTerm"><option value="">전체 선사</option><option value="SKR">SKR</option><option value="HAS">HAS (흥아)</option></select>
+      <select id="pnc-fStat">
+        <option value="">전체 상태</option>
+        <option value="active">출항 전 (작업중+예정)</option>
+        <option value="working">접안·작업중</option>
+        <option value="scheduled">입항 예정</option>
+        <option value="waiting">입항 지연</option>
+        <option value="departed">출항 완료</option>
+      </select>
+    </div>
+    <div class="tbl-scroll" id="pnc-tableBox"></div>
+    <div id="pnc-pagerBox"></div>
+  </section>
+  <p class="src">
+    출처: <a href="https://svc.pncport.com/info/CMS/Ship/Info.pnc?mCode=MN014" target="_blank" rel="noopener">PNC 정보조회서비스 · 선석배정현황(T)</a>
+    · 선사코드 SKR, HAS · 시각은 모두 한국시간(KST) · 5분마다 자동 갱신
+  </p>
+  </div>
   </div>
 
   <footer><span class="en">HC GROUP PORTAL SYSTEM</span> · 에이치씨해운(주) · 에이치씨진성(주) 내부 업무용</footer>
@@ -628,6 +683,7 @@ footer a{color:var(--accent)}
 
 <script src="data/skr.enc.js"></script>
 <script src="data/bct.enc.js"></script>
+<script src="data/pnc.enc.js"></script>
 <script>
 // ---- 비밀번호 잠금 (데이터는 AES-256-CBC 로 암호화되어 있음, 키 = PBKDF2-SHA256) ----
 (function(){
@@ -652,7 +708,7 @@ async function decrypt(raw, E = window.BERTH_ENC){
 // ---- 5분마다 새 데이터 자동 반영 ----
 const REFRESH_MS = 5 * 60 * 1000;
 let curKey = null, lastCheck = 0;
-const lastUpdated = {skr:null, bct:null};
+const lastUpdated = {skr:null, bct:null, pnc:null};
 async function loadEnc(file){
   const txt = await (await fetch(`data/${file}?t=` + Date.now(), {cache:'no-store'})).text();
   return JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
@@ -667,7 +723,8 @@ async function refresh(){
   lastCheck = Date.now();
   const res = await Promise.allSettled([
     loadEnc('skr.enc.js').then(E => decrypt(curKey, E)).then(D => show('skr', D)),
-    loadEnc('bct.enc.js').then(E => decrypt(curKey, E)).then(D => show('bct', D))
+    loadEnc('bct.enc.js').then(E => decrypt(curKey, E)).then(D => show('bct', D)),
+    loadEnc('pnc.enc.js').then(E => decrypt(curKey, E)).then(D => show('pnc', D))
   ]);
   setChecked(res.every(r => r.status === 'fulfilled'));
 }
@@ -680,7 +737,9 @@ async function open(D, raw){
   curKey = raw;
   lock.hidden = true; wrap.hidden = false; show('skr', D);
   if(window.BCT_ENC){ try { show('bct', await decrypt(raw, window.BCT_ENC)); } catch(e){} }
+  if(window.PNC_ENC){ try { show('pnc', await decrypt(raw, window.PNC_ENC)); } catch(e){} }
   if(!lastUpdated.bct) BOARDS.bct.empty();
+  if(!lastUpdated.pnc) BOARDS.pnc.empty();
   initPortal();
   refresh();                                   // 처음 열 때도 최신 파일을 한 번 더 확인 (브라우저 캐시 대비)
   setInterval(() => { if(!document.hidden) refresh(); }, REFRESH_MS);
@@ -728,7 +787,7 @@ const ORG = [
     { id:'ocean-ace-11', name:'MT OCEAN ACE 11호 업무', en:'Tanker operation', icon:'tanker',
       desc:'실시간 선박 위치(AIS) · 선박 제원', view:'view-ocean' },
     { id:'cls-korea', name:'CLS KOREA호 업무', en:'Container fleet · SINOKOR', icon:'container',
-      desc:'SINOKOR 선대 운항 스케줄 · 부산 터미널(BPTC·BCT) 접안 · 본선 작업현황', view:'view-cls' }
+      desc:'SINOKOR 선대 운항 스케줄 · 부산 터미널(BPTC·BCT·PNC) 접안 · 본선 작업현황', view:'view-cls' }
   ]},
   { id:'hcjinsung', name:'에이치씨진성(주)', en:'HC JINSUNG', icon:'shipyard', units:[
     { id:'orient', name:'오리엔트조선소', en:'Shipyard', icon:'shipyard' },
@@ -766,8 +825,10 @@ function buildMenu(){
         <li><a href="#/hcshipping/cls-korea/sec-tl">선석 타임라인</a></li>
         <li><a href="#/hcshipping/cls-korea/sec-table">항차별 스케줄</a></li>
         <li><a href="#/hcshipping/cls-korea/bct-sec-now">SINOKOR · BCT</a></li>
+        <li><a href="#/hcshipping/cls-korea/pnc-sec-now">SINOKOR · PNC</a></li>
         <li><a href="https://info.bptc.co.kr/content/index.jsp" target="_blank" rel="noopener">BPTC 사이트 ↗</a></li>
         <li><a href="https://info.bct2-4.com/infoservice/index.html" target="_blank" rel="noopener">BCT 사이트 ↗</a></li>
+        <li><a href="https://svc.pncport.com/info/CMS/Ship/Info.pnc?mCode=MN014" target="_blank" rel="noopener">PNC 사이트 ↗</a></li>
       </ul>
     </div>`;
   document.getElementById('menu').innerHTML = links;
@@ -830,9 +891,8 @@ function route(){
     } else if(un.view){
       document.getElementById(un.view).hidden = false;
       if(un.view === 'view-cls'){
-        const b = /^bct/.test(p[2] || '') ? 'bct' : 'skr';
-        document.getElementById('board-skr').hidden = b !== 'skr';
-        document.getElementById('board-bct').hidden = b !== 'bct';
+        const b = (/^(bct|pnc)/.exec(p[2] || '') || ['skr'])[0];
+        ['skr','bct','pnc'].forEach(k => document.getElementById('board-' + k).hidden = b !== k);
         document.querySelectorAll('#bsw a').forEach(a => a.classList.toggle('on', a.dataset.b === b));
       }
       if(un.view === 'view-ocean') loadOceanMap();
@@ -865,7 +925,10 @@ const BOARDS = {
          state:{tab:'calls', sortKey:'_start', sortDir:1, page:1, init:false} },
   bct: { p:'bct-', root:'board-bct', label:'SINOKOR', fKey:'operator', showOp:true,
          state:{tab:'calls', sortKey:'_start', sortDir:1, page:1, init:false},
-         empty(){ document.getElementById('bct-nowCards').innerHTML = '<div class="empty">BCT 데이터를 아직 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</div>'; } }
+         empty(){ document.getElementById('bct-nowCards').innerHTML = '<div class="empty">BCT 데이터를 아직 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</div>'; } },
+  pnc: { p:'pnc-', root:'board-pnc', label:'SINOKOR', fKey:'operator', showOp:true,
+         state:{tab:'calls', sortKey:'_start', sortDir:1, page:1, init:false},
+         empty(){ document.getElementById('pnc-nowCards').innerHTML = '<div class="empty">PNC 데이터를 아직 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</div>'; } }
 };
 function startApp(D, cfg = BOARDS.skr){
 const $ = id => document.getElementById(cfg.p + id);
