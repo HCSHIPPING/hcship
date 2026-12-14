@@ -344,7 +344,7 @@ tr:hover td{background:var(--accent-soft)}
 .pg button.on{background:var(--sea-2);border-color:var(--sea-2);color:#fff;font-weight:600}
 .pg button:disabled{opacity:.4;cursor:default}
 .dim{color:var(--muted)}
-/* CLS KOREA 보드 전환 (SINOKOR·BPTC / MSC·HAS·BCT) */
+/* CLS KOREA 보드 전환 (SINOKOR·BPTC / SINOKOR·BCT) */
 .bsw{display:flex;justify-content:center;gap:6px;margin:40px auto -16px;padding:5px;width:max-content;max-width:100%;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
 .bsw a{padding:9px 20px;border-radius:9px;color:var(--muted);text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
 .bsw a small{font-weight:600;opacity:.75;margin-left:6px;font-size:12px}
@@ -511,8 +511,8 @@ footer a{color:var(--accent)}
   <!-- 에이치씨해운(주) > CLS KOREA호 업무 -->
   <div id="view-cls" class="view" hidden>
   <nav class="bsw" id="bsw" aria-label="선대 선택">
-    <a href="#/hcshipping/cls-korea" data-b="skr">SINOKOR<small>BPTC 신선대·감만</small></a>
-    <a href="#/hcshipping/cls-korea/bct" data-b="bct">MSC · HAS<small>BCT</small></a>
+    <a href="#/hcshipping/cls-korea" data-b="skr">SINOKOR · BPTC<small>신선대·감만</small></a>
+    <a href="#/hcshipping/cls-korea/bct" data-b="bct">SINOKOR · BCT<small>부산컨테이너터미널</small></a>
   </nav>
   <div class="board" id="board-skr">
   <div class="stitle">
@@ -568,11 +568,11 @@ footer a{color:var(--accent)}
   </p>
   </div>
 
-  <!-- MSC·HAS 선대 (BCT 부산컨테이너터미널) -->
+  <!-- SINOKOR 선대 (BCT 부산컨테이너터미널, SKR·HAS) -->
   <div class="board" id="board-bct" hidden>
   <div class="stitle">
-    <h3>MSC · HAS 선대 현황</h3>
-    <p>MSC·흥아(HAS) 선대 접안·본선작업 현황 · 부산 BCT(부산컨테이너터미널) 기준</p>
+    <h3>SINOKOR 선대 현황 · BCT</h3>
+    <p>SINOKOR(SKR·HAS) 선대 접안·본선작업 현황 · 부산 BCT(부산컨테이너터미널) 기준</p>
     <div class="meta">데이터 갱신 <b id="bct-updated">-</b> · 조회기간 <span id="bct-period">-</span></div>
     <div class="autoref"><i></i>5분마다 자동 새로고침 · <b>-</b></div>
   </div>
@@ -603,7 +603,7 @@ footer a{color:var(--accent)}
     </div>
     <div class="filters">
       <input id="bct-q" type="search" placeholder="선박명 · 항차 · 항로 검색">
-      <select id="bct-fTerm"><option value="">전체 선사</option><option value="MSC">MSC</option><option value="HAS">HAS (흥아)</option></select>
+      <select id="bct-fTerm"><option value="">전체 선사</option><option value="SKR">SKR</option><option value="HAS">HAS (흥아)</option></select>
       <select id="bct-fStat">
         <option value="">전체 상태</option>
         <option value="active">출항 전 (작업중+예정)</option>
@@ -618,7 +618,7 @@ footer a{color:var(--accent)}
   </section>
   <p class="src">
     출처: <a href="https://info.bct2-4.com/infoservice/index.html" target="_blank" rel="noopener">BCT 정보서비스 · 선석 배정현황(목록), 본선 작업 현황</a>
-    · 선사코드 MSC, HAS · 시각은 모두 한국시간(KST) · 5분마다 자동 갱신
+    · 선사코드 SKR, HAS · 시각은 모두 한국시간(KST) · 5분마다 자동 갱신
   </p>
   </div>
   </div>
@@ -728,7 +728,7 @@ const ORG = [
     { id:'ocean-ace-11', name:'MT OCEAN ACE 11호 업무', en:'Tanker operation', icon:'tanker',
       desc:'실시간 선박 위치(AIS) · 선박 제원', view:'view-ocean' },
     { id:'cls-korea', name:'CLS KOREA호 업무', en:'Container fleet · SINOKOR', icon:'container',
-      desc:'SINOKOR · MSC · HAS 선대 운항 스케줄 · 부산 터미널 접안 · 본선 작업현황', view:'view-cls' }
+      desc:'SINOKOR 선대 운항 스케줄 · 부산 터미널(BPTC·BCT) 접안 · 본선 작업현황', view:'view-cls' }
   ]},
   { id:'hcjinsung', name:'에이치씨진성(주)', en:'HC JINSUNG', icon:'shipyard', units:[
     { id:'orient', name:'오리엔트조선소', en:'Shipyard', icon:'shipyard' },
@@ -765,7 +765,7 @@ function buildMenu(){
         <li><a href="#/hcshipping/cls-korea/sec-now">본선 작업현황</a></li>
         <li><a href="#/hcshipping/cls-korea/sec-tl">선석 타임라인</a></li>
         <li><a href="#/hcshipping/cls-korea/sec-table">항차별 스케줄</a></li>
-        <li><a href="#/hcshipping/cls-korea/bct-sec-now">MSC · HAS (BCT)</a></li>
+        <li><a href="#/hcshipping/cls-korea/bct-sec-now">SINOKOR · BCT</a></li>
         <li><a href="https://info.bptc.co.kr/content/index.jsp" target="_blank" rel="noopener">BPTC 사이트 ↗</a></li>
         <li><a href="https://info.bct2-4.com/infoservice/index.html" target="_blank" rel="noopener">BCT 사이트 ↗</a></li>
       </ul>
@@ -863,7 +863,7 @@ function initPortal(){
 const BOARDS = {
   skr: { p:'', root:'board-skr', label:'SKR', fKey:'terminal',
          state:{tab:'calls', sortKey:'_start', sortDir:1, page:1, init:false} },
-  bct: { p:'bct-', root:'board-bct', label:'MSC·HAS', fKey:'operator', showOp:true,
+  bct: { p:'bct-', root:'board-bct', label:'SINOKOR', fKey:'operator', showOp:true,
          state:{tab:'calls', sortKey:'_start', sortDir:1, page:1, init:false},
          empty(){ document.getElementById('bct-nowCards').innerHTML = '<div class="empty">BCT 데이터를 아직 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</div>'; } }
 };
@@ -977,17 +977,12 @@ $('nowCards').innerHTML = nowList.length ? nowList.map(c=>{
 // 테이블 (자동 새로고침 때도 보던 탭·정렬·페이지·검색어를 그대로 유지)
 let {tab, sortKey, sortDir, page} = TABLE_STATE;
 const PAGE_SIZE = 20;
-const COLS_CALLS = cfg.showOp ? [
-  ['status','상태'],['_prog','작업률'],['operator','선사'],['vessel','선박명'],['voyage','항차'],['berth','선석'],
-  ['_eta','입항예정'],['_ata','입항'],['_etd','출항'],['_stay','체류'],
-  ['discharge','양하',1],['load','선적',1],['route','항로'],['voyage_in','선사항차(입/출)']
-] : [
+const COLS_CALLS = [
   ['status','상태'],['_prog','작업률'],['vessel','선박명'],['voyage','항차'],['terminal','터미널'],['berth','선석'],
   ['_eta','입항예정'],['_ata','입항'],['_wd','작업완료'],['_etd','출항'],['_stay','체류'],
   ['discharge','양하',1],['load','선적',1],['route','항로'],['quarantine','검역']
 ];
 const COLS_FLEET = [
-  ...(cfg.showOp ? [['operator','선사']] : []),
   ['vessel','선박명'],['state','현재 상태'],['where','위치/다음 기항'],['next','다음 입항(예정)'],['nextEtd','출항'],['calls','기간 내 항차',1],['routes','항로']
 ];
 function filtered(){
@@ -1040,7 +1035,7 @@ function render(){
   let body;
   if(tab==='calls') body = rows.map(c=>`<tr>${cols.map(([key,,num])=>`<td class="${num?'num':''}">${cell(c,key)}</td>`).join('')}</tr>`).join('');
   else body = rows.map(f=>`<tr>
-      ${cfg.showOp?`<td>${cell(f,'operator')}</td>`:''}<td><span class="vname">${esc(f.vessel)}</span></td>
+      <td><span class="vname">${esc(f.vessel)}</span></td>
       <td><span class="pill ${f.state}">${f.state==='departed'?'기간 내 일정 없음':STAT[f.state]}</span></td>
       <td>${esc(f.where)}</td><td>${fmt(f.next)}</td><td>${fmt(f.nextEtd)}</td>
       <td class="num">${f.calls}</td><td class="dim">${esc(f.routes)}</td></tr>`).join('');

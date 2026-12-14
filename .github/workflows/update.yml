@@ -1,4 +1,4 @@
-name: Update berth data (SKR · MSC · HAS)
+name: Update berth data (SINOKOR · BPTC, BCT)
 
 on:
   schedule:
@@ -41,8 +41,8 @@ jobs:
           SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
         run: python scripts/fetch_bptc.py
 
-      # BCT(부산컨테이너터미널) MSC·HAS 모선 — 실패해도 SKR 데이터 배포는 계속
-      - name: Fetch BCT berth status (MSC, HAS) and encrypt
+      # BCT(부산컨테이너터미널) SINOKOR(SKR·HAS) 모선 — 실패해도 SKR 데이터 배포는 계속
+      - name: Fetch BCT berth status (SKR, HAS) and encrypt
         continue-on-error: true
         env:
           SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
