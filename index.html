@@ -517,7 +517,7 @@ footer a{color:var(--accent)}
   <div class="board" id="board-skr">
   <div class="stitle">
     <h3>SINOKOR 선대 현황</h3>
-    <p>SINOKOR(SKR) 선대 접안·본선작업 현황 · 부산 신선대·감만 터미널(BPTC) 기준</p>
+    <p>SINOKOR(SKR·HAS) 선대 접안·본선작업 현황 · 부산 신선대·감만 터미널(BPTC) 기준</p>
     <div class="meta">데이터 갱신 <b id="updated">-</b> · 조회기간 <span id="period">-</span></div>
     <div class="autoref"><i></i>5분마다 자동 새로고침 · <b>-</b></div>
   </div>
@@ -564,7 +564,7 @@ footer a{color:var(--accent)}
   <p class="src">
     출처: <a href="https://info.bptc.co.kr/content/sw/frame/berth_status_text_frame_sw_kr.jsp?p_id=BETX_SH_KR&snb_num=2&snb_div=service" target="_blank" rel="noopener">BPTC 정보조회서비스 · 선석배정 현황(T)</a>,
     <a href="https://info.bptc.co.kr/content/index.jsp" target="_blank" rel="noopener">본선작업현황</a>
-    · 선사코드 SKR · 시각은 모두 한국시간(KST) · 5분마다 자동 갱신
+    · 선사코드 SKR, HAS · 시각은 모두 한국시간(KST) · 5분마다 자동 갱신
   </p>
   </div>
 
@@ -861,7 +861,7 @@ function initPortal(){
 
 // 보드 설정: SKR(BPTC) 는 기존 id 그대로, BCT 는 'bct-' 를 붙인 id 사용
 const BOARDS = {
-  skr: { p:'', root:'board-skr', label:'SKR', fKey:'terminal',
+  skr: { p:'', root:'board-skr', label:'SINOKOR', fKey:'terminal', showOp:true,
          state:{tab:'calls', sortKey:'_start', sortDir:1, page:1, init:false} },
   bct: { p:'bct-', root:'board-bct', label:'SINOKOR', fKey:'operator', showOp:true,
          state:{tab:'calls', sortKey:'_start', sortDir:1, page:1, init:false},
