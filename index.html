@@ -344,6 +344,14 @@ tr:hover td{background:var(--accent-soft)}
 .pg button.on{background:var(--sea-2);border-color:var(--sea-2);color:#fff;font-weight:600}
 .pg button:disabled{opacity:.4;cursor:default}
 .dim{color:var(--muted)}
+/* CLS KOREA 보드 전환 (SINOKOR·BPTC / MSC·HAS·BCT) */
+.bsw{display:flex;justify-content:center;gap:6px;margin:40px auto -16px;padding:5px;width:max-content;max-width:100%;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.bsw a{padding:9px 20px;border-radius:9px;color:var(--muted);text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
+.bsw a small{font-weight:600;opacity:.75;margin-left:6px;font-size:12px}
+.bsw a.on{background:var(--sea-2);color:#fff}
+.op{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;border-radius:5px;margin-right:6px;vertical-align:1px;background:var(--accent-soft);color:var(--sea-2)}
+.op.HAS{background:var(--s-wait-soft);color:var(--s-wait)}
+@media (max-width:640px){ .bsw a{padding:8px 12px;font-size:13px} .bsw a small{display:none} }
 footer{color:var(--muted);font-size:12px;text-align:center;margin-top:24px}
 footer a{color:var(--accent)}
 @media (max-width:640px){ h1{font-size:19px} .meta{text-align:left} .kpi .v{font-size:24px} .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .kpi{padding:12px 14px} }
@@ -502,6 +510,11 @@ footer a{color:var(--accent)}
 
   <!-- 에이치씨해운(주) > CLS KOREA호 업무 -->
   <div id="view-cls" class="view" hidden>
+  <nav class="bsw" id="bsw" aria-label="선대 선택">
+    <a href="#/hcshipping/cls-korea" data-b="skr">SINOKOR<small>BPTC 신선대·감만</small></a>
+    <a href="#/hcshipping/cls-korea/bct" data-b="bct">MSC · HAS<small>BCT</small></a>
+  </nav>
+  <div class="board" id="board-skr">
   <div class="stitle">
     <h3>SINOKOR 선대 현황</h3>
     <p>SINOKOR(SKR) 선대 접안·본선작업 현황 · 부산 신선대·감만 터미널(BPTC) 기준</p>
@@ -551,14 +564,70 @@ footer a{color:var(--accent)}
   <p class="src">
     출처: <a href="https://info.bptc.co.kr/content/sw/frame/berth_status_text_frame_sw_kr.jsp?p_id=BETX_SH_KR&snb_num=2&snb_div=service" target="_blank" rel="noopener">BPTC 정보조회서비스 · 선석배정 현황(T)</a>,
     <a href="https://info.bptc.co.kr/content/index.jsp" target="_blank" rel="noopener">본선작업현황</a>
-    · 선사코드 SKR · 시각은 모두 한국시간(KST) · 30분마다 자동 갱신
+    · 선사코드 SKR · 시각은 모두 한국시간(KST) · 5분마다 자동 갱신
   </p>
+  </div>
+
+  <!-- MSC·HAS 선대 (BCT 부산컨테이너터미널) -->
+  <div class="board" id="board-bct" hidden>
+  <div class="stitle">
+    <h3>MSC · HAS 선대 현황</h3>
+    <p>MSC·흥아(HAS) 선대 접안·본선작업 현황 · 부산 BCT(부산컨테이너터미널) 기준</p>
+    <div class="meta">데이터 갱신 <b id="bct-updated">-</b> · 조회기간 <span id="bct-period">-</span></div>
+    <div class="autoref"><i></i>5분마다 자동 새로고침 · <b>-</b></div>
+  </div>
+
+  <div class="kpis" id="bct-kpis"></div>
+
+  <section id="bct-sec-now">
+    <h2>지금 접안 중 · 본선 작업현황 <span class="cnt" id="bct-nowCnt"></span></h2>
+    <div class="cards" id="bct-nowCards"></div>
+  </section>
+
+  <section id="bct-sec-tl">
+    <h2>선석 타임라인 <span class="cnt">어제 ~ 7일 후 · 막대에 마우스를 올리면 상세</span></h2>
+    <div class="tl-scroll"><div class="tl" id="bct-timeline"></div></div>
+    <div class="legend">
+      <span style="--c:var(--s-work)">접안·작업중</span>
+      <span style="--c:var(--s-plan)">입항 예정</span>
+      <span style="--c:var(--s-wait)">입항 지연(예정시각 경과)</span>
+      <span style="--c:var(--s-done)">출항 완료</span>
+      <span style="--c:var(--now)">현재 시각</span>
+    </div>
+  </section>
+
+  <section id="bct-sec-table">
+    <div class="tabs">
+      <button class="on" data-tab="calls">항차별 스케줄</button>
+      <button data-tab="fleet">선박별 요약</button>
+    </div>
+    <div class="filters">
+      <input id="bct-q" type="search" placeholder="선박명 · 항차 · 항로 검색">
+      <select id="bct-fTerm"><option value="">전체 선사</option><option value="MSC">MSC</option><option value="HAS">HAS (흥아)</option></select>
+      <select id="bct-fStat">
+        <option value="">전체 상태</option>
+        <option value="active">출항 전 (작업중+예정)</option>
+        <option value="working">접안·작업중</option>
+        <option value="scheduled">입항 예정</option>
+        <option value="waiting">입항 지연</option>
+        <option value="departed">출항 완료</option>
+      </select>
+    </div>
+    <div class="tbl-scroll" id="bct-tableBox"></div>
+    <div id="bct-pagerBox"></div>
+  </section>
+  <p class="src">
+    출처: <a href="https://info.bct2-4.com/infoservice/index.html" target="_blank" rel="noopener">BCT 정보서비스 · 선석 배정현황(목록), 본선 작업 현황</a>
+    · 선사코드 MSC, HAS · 시각은 모두 한국시간(KST) · 5분마다 자동 갱신
+  </p>
+  </div>
   </div>
 
   <footer><span class="en">HC GROUP PORTAL SYSTEM</span> · 에이치씨해운(주) · 에이치씨진성(주) 내부 업무용</footer>
 </div>
 
 <script src="data/skr.enc.js"></script>
+<script src="data/bct.enc.js"></script>
 <script>
 // ---- 비밀번호 잠금 (데이터는 AES-256-CBC 로 암호화되어 있음, 키 = PBKDF2-SHA256) ----
 (function(){
@@ -582,26 +651,37 @@ async function decrypt(raw, E = window.BERTH_ENC){
 }
 // ---- 5분마다 새 데이터 자동 반영 ----
 const REFRESH_MS = 5 * 60 * 1000;
-let curKey = null, lastUpdated = null, lastCheck = 0;
+let curKey = null, lastCheck = 0;
+const lastUpdated = {skr:null, bct:null};
+async function loadEnc(file){
+  const txt = await (await fetch(`data/${file}?t=` + Date.now(), {cache:'no-store'})).text();
+  return JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+}
+// 보드 하나를 새 데이터로 그림 (갱신시각이 같으면 건너뜀)
+function show(b, D){
+  if(D.updated_at === lastUpdated[b]) return;
+  lastUpdated[b] = D.updated_at; startApp(D, BOARDS[b]);
+}
 async function refresh(){
   if(!curKey) return;
   lastCheck = Date.now();
-  try {
-    const txt = await (await fetch('data/skr.enc.js?t=' + Date.now(), {cache:'no-store'})).text();
-    const E = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
-    const D = await decrypt(curKey, E);
-    if(D.updated_at !== lastUpdated){ lastUpdated = D.updated_at; startApp(D); }
-    setChecked(true);
-  } catch(e){ setChecked(false); }
+  const res = await Promise.allSettled([
+    loadEnc('skr.enc.js').then(E => decrypt(curKey, E)).then(D => show('skr', D)),
+    loadEnc('bct.enc.js').then(E => decrypt(curKey, E)).then(D => show('bct', D))
+  ]);
+  setChecked(res.every(r => r.status === 'fulfilled'));
 }
 function setChecked(ok){
   const d = new Date(), p = n => String(n).padStart(2, '0');
   const s = ok ? `${p(d.getHours())}:${p(d.getMinutes())} 확인` : '확인 실패 · 5분 뒤 다시 시도';
   document.querySelectorAll('.autoref b').forEach(b => b.textContent = s);
 }
-function open(D, raw){
-  curKey = raw; lastUpdated = D.updated_at;
-  lock.hidden = true; wrap.hidden = false; startApp(D); initPortal();
+async function open(D, raw){
+  curKey = raw;
+  lock.hidden = true; wrap.hidden = false; show('skr', D);
+  if(window.BCT_ENC){ try { show('bct', await decrypt(raw, window.BCT_ENC)); } catch(e){} }
+  if(!lastUpdated.bct) BOARDS.bct.empty();
+  initPortal();
   refresh();                                   // 처음 열 때도 최신 파일을 한 번 더 확인 (브라우저 캐시 대비)
   setInterval(() => { if(!document.hidden) refresh(); }, REFRESH_MS);
   document.addEventListener('visibilitychange', () => {   // 다른 창을 보다 돌아오면 바로 확인
@@ -648,7 +728,7 @@ const ORG = [
     { id:'ocean-ace-11', name:'MT OCEAN ACE 11호 업무', en:'Tanker operation', icon:'tanker',
       desc:'실시간 선박 위치(AIS) · 선박 제원', view:'view-ocean' },
     { id:'cls-korea', name:'CLS KOREA호 업무', en:'Container fleet · SINOKOR', icon:'container',
-      desc:'SINOKOR 선대 운항 스케줄 · 부산 터미널 접안 · 본선 작업현황', view:'view-cls' }
+      desc:'SINOKOR · MSC · HAS 선대 운항 스케줄 · 부산 터미널 접안 · 본선 작업현황', view:'view-cls' }
   ]},
   { id:'hcjinsung', name:'에이치씨진성(주)', en:'HC JINSUNG', icon:'shipyard', units:[
     { id:'orient', name:'오리엔트조선소', en:'Shipyard', icon:'shipyard' },
@@ -656,7 +736,6 @@ const ORG = [
     { id:'waste', name:'선박 폐기물 수거', en:'Waste collection', icon:'waste' }
   ]}
 ];
-let CLS_SUMMARY = null;   // startApp 에서 채움
 const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // 업무 카드 배경 (사진 대신 바다·조선소 색감의 그라데이션)
 const CARD_BG = {
@@ -686,7 +765,9 @@ function buildMenu(){
         <li><a href="#/hcshipping/cls-korea/sec-now">본선 작업현황</a></li>
         <li><a href="#/hcshipping/cls-korea/sec-tl">선석 타임라인</a></li>
         <li><a href="#/hcshipping/cls-korea/sec-table">항차별 스케줄</a></li>
+        <li><a href="#/hcshipping/cls-korea/bct-sec-now">MSC · HAS (BCT)</a></li>
         <li><a href="https://info.bptc.co.kr/content/index.jsp" target="_blank" rel="noopener">BPTC 사이트 ↗</a></li>
+        <li><a href="https://info.bct2-4.com/infoservice/index.html" target="_blank" rel="noopener">BCT 사이트 ↗</a></li>
       </ul>
     </div>`;
   document.getElementById('menu').innerHTML = links;
@@ -748,6 +829,12 @@ function route(){
       document.getElementById('view-company').hidden = false;
     } else if(un.view){
       document.getElementById(un.view).hidden = false;
+      if(un.view === 'view-cls'){
+        const b = /^bct/.test(p[2] || '') ? 'bct' : 'skr';
+        document.getElementById('board-skr').hidden = b !== 'skr';
+        document.getElementById('board-bct').hidden = b !== 'bct';
+        document.querySelectorAll('#bsw a').forEach(a => a.classList.toggle('on', a.dataset.b === b));
+      }
       if(un.view === 'view-ocean') loadOceanMap();
     } else {
       document.getElementById('soonIco').innerHTML = ICONS[un.icon];
@@ -772,7 +859,18 @@ function initPortal(){
   }, 5 * 60 * 1000);
 }
 
-function startApp(D){
+// 보드 설정: SKR(BPTC) 는 기존 id 그대로, BCT 는 'bct-' 를 붙인 id 사용
+const BOARDS = {
+  skr: { p:'', root:'board-skr', label:'SKR', fKey:'terminal',
+         state:{tab:'calls', sortKey:'_start', sortDir:1, page:1, init:false} },
+  bct: { p:'bct-', root:'board-bct', label:'MSC·HAS', fKey:'operator', showOp:true,
+         state:{tab:'calls', sortKey:'_start', sortDir:1, page:1, init:false},
+         empty(){ document.getElementById('bct-nowCards').innerHTML = '<div class="empty">BCT 데이터를 아직 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</div>'; } }
+};
+function startApp(D, cfg = BOARDS.skr){
+const $ = id => document.getElementById(cfg.p + id);
+const ROOT = document.getElementById(cfg.root);
+const TABLE_STATE = cfg.state;
 const H = 3600e3, DAY = 24*H;
 const now = Date.now();
 const t = s => s ? Date.parse(s) : null;
@@ -788,7 +886,9 @@ const STAT = {working:'접안·작업중', scheduled:'입항 예정', waiting:'�
 const calls = D.calls.map(c => {
   const eta=t(c.eta), ata=t(c.ata), etd=t(c.etd), wd=t(c.work_done);
   let status;
-  if(c.work) status='working';   // 본선작업현황에 올라 있으면 작업 중
+  if(c.state==='working' || c.work) status='working';   // 터미널이 작업 중이라고 표시했거나 본선작업현황에 올라 있으면 작업 중
+  else if(c.state==='departed' || c.departed) status='departed';
+  else if(c.state==='planned') status = (eta && eta < now) ? 'waiting' : 'scheduled';
   else if(ata && etd && etd <= now) status='departed';
   else if(!ata && etd && etd <= now) status='departed';
   else if(ata) status='working';
@@ -798,17 +898,16 @@ const calls = D.calls.map(c => {
   return {...c, _prog: c.work ? c.work.progress : null, _eta:eta, _ata:ata, _etd:etd, _wd:wd, _start:start, _stay: (start&&etd)? etd-start : null, status};
 });
 
-document.getElementById('updated').textContent = (()=>{const u=t(D.updated_at); return fmt(u)+' KST';})();
-document.getElementById('period').textContent = `${D.period.from} ~ ${D.period.to}`;
+$('updated').textContent = (()=>{const u=t(D.updated_at); return fmt(u)+' KST';})();
+$('period').textContent = `${D.period.from} ~ ${D.period.to}`;
 
 // KPI
 const working = calls.filter(c=>c.status==='working');
 const in24 = calls.filter(c=>c.status!=='departed' && !c._ata && c._eta && c._eta < now+DAY);
 const in7 = calls.filter(c=>c.status!=='departed' && !c._ata && c._eta && c._eta < now+7*DAY);
 const vessels = new Set(calls.map(c=>c.vessel));
-CLS_SUMMARY = { working: working.length, in24: in24.length, in7: in7.length };
 const box = (l,v,s)=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
-document.getElementById('kpis').innerHTML =
+$('kpis').innerHTML =
   box('지금 접안 중', working.length, '척 (작업중)') +
   box('24시간 내 입항', in24.length, '척') +
   box('7일 내 입항', in7.length, '척') +
@@ -816,8 +915,8 @@ document.getElementById('kpis').innerHTML =
 
 // 지금 접안 중 카드 (+ 입항 지연)
 const nowList = calls.filter(c=>c.status==='working'||c.status==='waiting').sort((a,b)=>(a._etd||0)-(b._etd||0));
-document.getElementById('nowCnt').textContent = `${working.length}척` + (nowList.length>working.length? ` · 입항 지연 ${nowList.length-working.length}척`:'');
-document.getElementById('nowCards').innerHTML = nowList.length ? nowList.map(c=>{
+$('nowCnt').textContent = `${working.length}척` + (nowList.length>working.length? ` · 입항 지연 ${nowList.length-working.length}척`:'');
+$('nowCards').innerHTML = nowList.length ? nowList.map(c=>{
   const p = (c._start && c._etd) ? Math.min(100, Math.max(0, (now-c._start)/(c._etd-c._start)*100)) : 0;
   const left = c._etd ? c._etd-now : null;
   const w = c.work;
@@ -828,7 +927,7 @@ document.getElementById('nowCards').innerHTML = nowList.length ? nowList.map(c=>
       ${cnt(w.discharge,'양하')}${cnt(w.load,'적하')}
     </div>` : (c.status==='working'? `<div class="bar" title="체류 경과 ${p.toFixed(0)}% (작업률 정보 없음)"><i style="width:${p}%;opacity:.5"></i></div>`:'');
   return `<div class="card ${c.status==='waiting'?'wait':''}">
-    <div class="vn">${esc(c.vessel)}</div>
+    <div class="vn">${cfg.showOp?`<span class="op ${esc(c.operator)}">${esc(c.operator)}</span>`:''}${esc(c.vessel)}</div>
     <div class="sub">${esc(c.terminal)} ${esc(c.berth)}번 선석 · ${esc(c.voyage)} · ${esc(c.route)} ${c.status==='waiting'?'· <b style="color:var(--s-wait)">입항 대기</b>':''}</div>
     <dl>
       <dt>입항</dt><dd>${c._ata? fmt(c._ata) : fmt(c._eta)+' (예정)'}</dd>
@@ -837,7 +936,7 @@ document.getElementById('nowCards').innerHTML = nowList.length ? nowList.map(c=>
       ${w? '' : `<dt>양하/선적</dt><dd>${c.discharge} / ${c.load}</dd>`}
     </dl>
     ${workBox}
-  </div>`;}).join('') : '<div class="empty">현재 접안 중인 SKR 선박이 없습니다.</div>';
+  </div>`;}).join('') : `<div class="empty">현재 접안 중인 ${cfg.label} 선박이 없습니다.</div>`;
 
 // 타임라인
 (function(){
@@ -861,13 +960,13 @@ document.getElementById('nowCards').innerHTML = nowList.length ? nowList.map(c=>
     html += `<div class="tl-row" style="min-height:${nSub*32+6}px"><div class="lab">${esc(term)} ${esc(berth)}번</div><div class="lane">`;
     for(const c of items){
       const l = Math.max(0,(c._start-from)/span*100), r = Math.min(100,(c._etd-from)/span*100);
-      const tip = `${c.vessel} (${c.voyage})\n상태: ${STAT[c.status]}${c._prog!=null?` · 작업률 ${c._prog}%`:''}\n입항: ${c._ata?fmt(c._ata):fmt(c._eta)+' 예정'}\n출항: ${fmt(c._etd)}\n체류: ${dur(c._stay)}\n양하 ${c.discharge} / 선적 ${c.load} · 항로 ${c.route}`;
+      const tip = `${cfg.showOp?'['+c.operator+'] ':''}${c.vessel} (${c.voyage})\n상태: ${STAT[c.status]}${c._prog!=null?` · 작업률 ${c._prog}%`:''}\n입항: ${c._ata?fmt(c._ata):fmt(c._eta)+' 예정'}\n출항: ${fmt(c._etd)}\n체류: ${dur(c._stay)}\n양하 ${c.discharge} / 선적 ${c.load} · 항로 ${c.route}`;
       html += `<div class="tl-bar ${c.status}" style="left:${l}%;width:${Math.max(r-l,.4)}%;top:${5+c._sub*32}px" title="${esc(tip)}">${esc(c.vessel)}${c._prog!=null?` <b>${c._prog}%</b>`:''}</div>`;
     }
     html += `</div></div>`;
   }
   html += `</div>`;
-  const el = document.getElementById('timeline');
+  const el = $('timeline');
   el.innerHTML = html;
   const nowPct = (now-from)/span;
   const line = document.createElement('div'); line.className='tl-now';
@@ -878,20 +977,25 @@ document.getElementById('nowCards').innerHTML = nowList.length ? nowList.map(c=>
 // 테이블 (자동 새로고침 때도 보던 탭·정렬·페이지·검색어를 그대로 유지)
 let {tab, sortKey, sortDir, page} = TABLE_STATE;
 const PAGE_SIZE = 20;
-const COLS_CALLS = [
+const COLS_CALLS = cfg.showOp ? [
+  ['status','상태'],['_prog','작업률'],['operator','선사'],['vessel','선박명'],['voyage','항차'],['berth','선석'],
+  ['_eta','입항예정'],['_ata','입항'],['_etd','출항'],['_stay','체류'],
+  ['discharge','양하',1],['load','선적',1],['route','항로'],['voyage_in','선사항차(입/출)']
+] : [
   ['status','상태'],['_prog','작업률'],['vessel','선박명'],['voyage','항차'],['terminal','터미널'],['berth','선석'],
   ['_eta','입항예정'],['_ata','입항'],['_wd','작업완료'],['_etd','출항'],['_stay','체류'],
   ['discharge','양하',1],['load','선적',1],['route','항로'],['quarantine','검역']
 ];
 const COLS_FLEET = [
+  ...(cfg.showOp ? [['operator','선사']] : []),
   ['vessel','선박명'],['state','현재 상태'],['where','위치/다음 기항'],['next','다음 입항(예정)'],['nextEtd','출항'],['calls','기간 내 항차',1],['routes','항로']
 ];
 function filtered(){
-  const q=document.getElementById('q').value.trim().toUpperCase();
-  const ft=document.getElementById('fTerm').value, fs=document.getElementById('fStat').value;
+  const q=$('q').value.trim().toUpperCase();
+  const ft=$('fTerm').value, fs=$('fStat').value;
   return calls.filter(c=>
-    (!q || (c.vessel+' '+c.voyage+' '+c.route).toUpperCase().includes(q)) &&
-    (!ft || c.terminal===ft) &&
+    (!q || (c.vessel+' '+c.voyage+' '+c.route+' '+(c.voyage_in||'')+' '+(c.voyage_out||'')).toUpperCase().includes(q)) &&
+    (!ft || c[cfg.fKey]===ft) &&
     (!fs || (fs==='active'? c.status!=='departed' : c.status===fs)));
 }
 function cell(c,k){
@@ -901,6 +1005,8 @@ function cell(c,k){
   if(k==='_stay') return dur(v);
   if(k==='_prog') return v==null ? '' : `<span class="mini"><i><b style="width:${v}%"></b></i>${v}%</span>`;
   if(k==='berth') return esc(v)+'번';
+  if(k==='operator') return `<span class="op ${esc(v)}">${esc(v)}</span>`;
+  if(k==='voyage_in') return esc(c.voyage_in===c.voyage_out ? v : `${v} / ${c.voyage_out}`);
   if(k[0]==='_') return fmt(v);
   return esc(v);
 }
@@ -912,7 +1018,7 @@ function fleet(list){
     const cur = cs.find(c=>c.status==='working') || cs.find(c=>c.status==='waiting') || cs.find(c=>c.status==='scheduled');
     const last = [...cs].reverse().find(c=>c.status==='departed');
     const ref = cur || last;
-    return {vessel:v, status: ref.status,
+    return {vessel:v, operator: cs[0].operator, status: ref.status,
       state: cur? cur.status : 'departed',
       where: ref? `${ref.terminal} ${ref.berth}번 · ${ref.voyage}` : '',
       next: cur? (cur._ata||cur._eta) : null, nextEtd: ref? ref._etd : null,
@@ -934,12 +1040,12 @@ function render(){
   let body;
   if(tab==='calls') body = rows.map(c=>`<tr>${cols.map(([key,,num])=>`<td class="${num?'num':''}">${cell(c,key)}</td>`).join('')}</tr>`).join('');
   else body = rows.map(f=>`<tr>
-      <td><span class="vname">${esc(f.vessel)}</span></td>
+      ${cfg.showOp?`<td>${cell(f,'operator')}</td>`:''}<td><span class="vname">${esc(f.vessel)}</span></td>
       <td><span class="pill ${f.state}">${f.state==='departed'?'기간 내 일정 없음':STAT[f.state]}</span></td>
       <td>${esc(f.where)}</td><td>${fmt(f.next)}</td><td>${fmt(f.nextEtd)}</td>
       <td class="num">${f.calls}</td><td class="dim">${esc(f.routes)}</td></tr>`).join('');
-  document.getElementById('tableBox').innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body || `<tr><td colspan="${cols.length}" class="dim">조건에 맞는 자료가 없습니다.</td></tr>`}</tbody></table>`;
-  document.getElementById('pagerBox').innerHTML = `<div class="pager">
+  $('tableBox').innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body || `<tr><td colspan="${cols.length}" class="dim">조건에 맞는 자료가 없습니다.</td></tr>`}</tbody></table>`;
+  $('pagerBox').innerHTML = `<div class="pager">
       <span class="dim">총 ${total}건${total? ` · ${first+1}–${first+rows.length}번째`:''}</span>
       ${pages>1? `<span class="pg">
         <button data-p="${page-1}" ${page===1?'disabled':''}>‹ 이전</button>
@@ -947,23 +1053,22 @@ function render(){
         <button data-p="${page+1}" ${page===pages?'disabled':''}>다음 ›</button>
       </span>`:''}
     </div>`;
-  document.querySelectorAll('#tableBox th').forEach(th=>th.onclick=()=>{
+  $('tableBox').querySelectorAll('th').forEach(th=>th.onclick=()=>{
     const nk=th.dataset.k; if(nk===sortKey) sortDir*=-1; else {sortKey=nk; sortDir=1;} page=1; render();
   });
-  document.querySelectorAll('#pagerBox .pg button').forEach(b=>b.onclick=()=>{
+  $('pagerBox').querySelectorAll('.pg button').forEach(b=>b.onclick=()=>{
     page=+b.dataset.p; render();
-    document.querySelector('.tabs').scrollIntoView({behavior:'smooth',block:'start'});
+    ROOT.querySelector('.tabs').scrollIntoView({behavior:'smooth',block:'start'});
   });
 }
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ROOT.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  ROOT.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
   tab=b.dataset.tab; sortKey = tab==='calls' ? '_start' : 'next'; sortDir=1; page=1; render();
 });
-['q','fTerm','fStat'].forEach(id=>document.getElementById(id).oninput=()=>{page=1; render();});
-if(!TABLE_STATE.init){ document.getElementById('fStat').value='active'; TABLE_STATE.init=true; }
+['q','fTerm','fStat'].forEach(id=>$(id).oninput=()=>{page=1; render();});
+if(!TABLE_STATE.init){ $('fStat').value='active'; TABLE_STATE.init=true; }
 render();
 }
-const TABLE_STATE = {tab:'calls', sortKey:'_start', sortDir:1, page:1, init:false};
 </script>
 </body>
 </html>
