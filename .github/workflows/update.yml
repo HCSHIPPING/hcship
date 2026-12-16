@@ -33,7 +33,7 @@ jobs:
           cache-dependency-path: .github/workflows/update.yml
 
       - name: Install dependencies
-        run: pip install --quiet cryptography
+        run: pip install --quiet cryptography websockets
 
       # 암호화된 데이터는 저장소에 커밋하지 않고 배포 파일에만 넣습니다 (5분마다 커밋이 쌓이지 않도록)
       - name: Fetch BPTC berth status (SKR) and encrypt
@@ -61,6 +61,15 @@ jobs:
         env:
           SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
         run: python scripts/fetch_fx.py
+
+      # OCEAN ACE 11 AIS 위치 (aisstream.io, 키가 없으면 건너뜀) — 실패해도 다른 데이터 배포는 계속
+      - name: Fetch OCEAN ACE 11 AIS position and encrypt
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+          AISSTREAM_API_KEY: ${{ secrets.AISSTREAM_API_KEY }}
+        run: python scripts/fetch_ais.py
 
       # 공개 저장소는 60일 동안 커밋이 없으면 GitHub가 예약 실행을 멈추므로, 50일마다 빈 커밋을 남깁니다
       - name: Keep schedule alive
