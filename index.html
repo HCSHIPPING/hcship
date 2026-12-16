@@ -225,6 +225,15 @@ html,body{overflow-x:clip}
 /* 선박 위치 지도 */
 .vmap{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--bg);height:560px}
 .vmap iframe{display:block;width:100%;height:100%;border:0}
+.vmode{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}
+.vmode .tabs{margin:0}
+.vmode select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vgrid .vcap{font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 6px}
+.vgrid[data-m="ship"]{grid-template-columns:1fr} .vgrid[data-m="ship"] .vwind{display:none}
+.vgrid[data-m="wind"]{grid-template-columns:1fr} .vgrid[data-m="wind"] .vship{display:none}
+.vgrid[data-m="ship"] .vcap,.vgrid[data-m="wind"] .vcap{display:none}
+@media (max-width:900px){ .vgrid{grid-template-columns:1fr} }
 .vlinks{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:12px;font-size:13px;color:var(--muted)}
 .vlinks a{color:var(--accent);font-weight:600;text-decoration:none} .vlinks a:hover{text-decoration:underline}
 .spec{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0;margin:0;border-top:1px solid var(--line)}
@@ -499,13 +508,37 @@ footer a{color:var(--accent)}
       <div class="autoref"><i></i>지도 5분마다 자동 새로고침 · <b id="mapChecked">-</b></div>
     </div>
     <section>
-      <h2>현재 위치 <span class="cnt">지도를 확대·이동할 수 있고, 배를 누르면 속력·침로·목적지가 보입니다</span></h2>
-      <div class="vmap"><iframe id="oceanMap" title="MT OCEAN ACE 11 실시간 위치 지도" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <h2>현재 위치 · 바람 <span class="cnt">배를 누르면 속력·침로·목적지 · Windy 지도는 원하는 곳을 누르면 그 지점 풍속(m/s) 예보</span></h2>
+      <div class="vmode">
+        <div class="tabs" id="vmodeTabs">
+          <button data-m="both" class="on">나란히 보기</button>
+          <button data-m="ship">선박 위치만</button>
+          <button data-m="wind">바람(Windy)만</button>
+        </div>
+        <label class="dim" for="windLayer">Windy 표시</label>
+        <select id="windLayer">
+          <option value="wind">풍속·풍향</option>
+          <option value="gust">돌풍</option>
+          <option value="waves">파고</option>
+          <option value="swell1">너울</option>
+        </select>
+      </div>
+      <div class="vgrid" id="vgrid" data-m="both">
+        <div class="vship">
+          <p class="vcap">선박 위치 (VesselFinder · AIS)</p>
+          <div class="vmap"><iframe id="oceanMap" title="MT OCEAN ACE 11 실시간 위치 지도" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+        </div>
+        <div class="vwind">
+          <p class="vcap">바람 · 풍속 m/s (Windy · ECMWF 예보)</p>
+          <div class="vmap"><iframe id="windMap" title="한국 연안 풍속 지도 (Windy)" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+        </div>
+      </div>
       <div class="vlinks">
         크게 보기:
         <a href="https://www.vesselfinder.com/vessels/details/9655793" target="_blank" rel="noopener">VesselFinder ↗</a>
         <a href="https://www.marinetraffic.com/en/ais/details/ships/mmsi:440365000" target="_blank" rel="noopener">MarineTraffic ↗</a>
         <a href="https://www.myshiptracking.com/vessels/mmsi-440365000" target="_blank" rel="noopener">MyShipTracking ↗</a>
+        <a href="https://www.windy.com/?wind,35.0,128.5,6" target="_blank" rel="noopener">Windy ↗</a>
       </div>
     </section>
     <section>
@@ -522,7 +555,8 @@ footer a{color:var(--accent)}
         <div><dt>재화중량</dt><dd>2,114 톤</dd></div>
       </dl>
     </section>
-    <p class="src">지도 제공: <a href="https://www.vesselfinder.com" target="_blank" rel="noopener">VesselFinder</a> 무료 지도 · 연안에서 멀리 떨어지면 AIS 수신이 끊겨 위치가 늦게 갱신될 수 있습니다.</p>
+    <p class="src">지도 제공: <a href="https://www.vesselfinder.com" target="_blank" rel="noopener">VesselFinder</a> 무료 지도 · 연안에서 멀리 떨어지면 AIS 수신이 끊겨 위치가 늦게 갱신될 수 있습니다.<br>
+    바람 지도: <a href="https://www.windy.com" target="_blank" rel="noopener">Windy.com</a> (ECMWF 예보 모델, 지금 시각 기준) · 두 지도는 따로 움직이므로 배 위치 근처로 옮겨 보세요.</p>
   </div>
 
   <!-- 에이치씨해운(주) > CLS KOREA호 업무 -->
@@ -907,6 +941,22 @@ function loadOceanMap(force){
     ra: location.origin + location.pathname });
   f.src = 'https://www.vesselfinder.com/aismap?' + q.toString();
 }
+// Windy 바람 지도 (한국 남해안 중심, 풍속 m/s). 지도는 Windy가 스스로 최신 예보로 갱신
+function loadWindMap(force){
+  const f = document.getElementById('windMap');
+  const layer = document.getElementById('windLayer').value;
+  if(f.dataset.layer === layer && !force) return;
+  f.dataset.layer = layer;
+  const q = new URLSearchParams({ lat:'35.0', lon:'128.5', detailLat:'35.0', detailLon:'128.5', zoom:'6',
+    level:'surface', overlay:layer, product:'ecmwf', menu:'', message:'true', marker:'', calendar:'now',
+    pressure:'', type:'map', location:'coordinates', detail:'', metricWind:'m/s', metricTemp:'°C', radarRange:'-1' });
+  f.src = 'https://embed.windy.com/embed2.html?' + q.toString();
+}
+document.getElementById('windLayer').addEventListener('change', () => loadWindMap());
+document.querySelectorAll('#vmodeTabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#vmodeTabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.getElementById('vgrid').dataset.m = b.dataset.m;
+}));
 function route(){
   const p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   document.querySelectorAll('.view').forEach(v => v.hidden = true);
@@ -945,7 +995,7 @@ function route(){
         ['skr','bct','pnc'].forEach(k => document.getElementById('board-' + k).hidden = b !== k);
         document.querySelectorAll('#bsw a').forEach(a => a.classList.toggle('on', a.dataset.b === b));
       }
-      if(un.view === 'view-ocean') loadOceanMap();
+      if(un.view === 'view-ocean'){ loadOceanMap(); loadWindMap(); }
       if(un.view === 'view-fx' && FX_LAST) renderFx(FX_LAST);
     } else {
       document.getElementById('soonIco').innerHTML = ICONS[un.icon];
