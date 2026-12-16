@@ -233,6 +233,9 @@ html,body{overflow-x:clip}
 .wpos .pb.on{background:var(--sea-2);border-color:var(--sea-2);color:#fff}
 .wpos input{font:inherit;font-size:12.5px;padding:5px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);width:210px}
 .wpos .msg{font-size:12px}
+.aisinfo{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:10px 0 0;padding:9px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:13px}
+.aisinfo b{font-variant-numeric:tabular-nums}
+.aisinfo .old{color:var(--s-wait);font-weight:700}
 .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .vgrid .vcap{font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 6px}
 .vgrid[data-m="ship"]{grid-template-columns:1fr} .vgrid[data-m="ship"] .vwind{display:none}
@@ -545,6 +548,7 @@ footer a{color:var(--accent)}
           <div class="vmap"><iframe id="windMap" title="한국 연안 풍속 지도 (Windy)" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
         </div>
       </div>
+      <div class="aisinfo" id="aisInfo"><span class="dim">AIS 위치 정보를 기다리는 중…</span></div>
       <div class="vlinks">
         크게 보기:
         <a href="https://www.vesselfinder.com/vessels/details/9655793" target="_blank" rel="noopener">VesselFinder ↗</a>
@@ -771,6 +775,7 @@ footer a{color:var(--accent)}
 <script src="data/bct.enc.js"></script>
 <script src="data/pnc.enc.js"></script>
 <script src="data/fx.enc.js"></script>
+<script src="data/ais.enc.js"></script>
 <script>
 // ---- 비밀번호 잠금 (데이터는 AES-256-CBC 로 암호화되어 있음, 키 = PBKDF2-SHA256) ----
 (function(){
@@ -795,7 +800,7 @@ async function decrypt(raw, E = window.BERTH_ENC){
 // ---- 5분마다 새 데이터 자동 반영 ----
 const REFRESH_MS = 5 * 60 * 1000;
 let curKey = null, lastCheck = 0;
-const lastUpdated = {skr:null, bct:null, pnc:null, fx:null};
+const lastUpdated = {skr:null, bct:null, pnc:null, fx:null, ais:null};
 async function loadEnc(file){
   const txt = await (await fetch(`data/${file}?t=` + Date.now(), {cache:'no-store'})).text();
   return JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
@@ -804,7 +809,9 @@ async function loadEnc(file){
 function show(b, D){
   if(D.updated_at === lastUpdated[b]) return;
   lastUpdated[b] = D.updated_at;
-  if(b === 'fx'){ FX_LAST = D; renderFx(D); } else startApp(D, BOARDS[b]);
+  if(b === 'fx'){ FX_LAST = D; renderFx(D); }
+  else if(b === 'ais') showAis(D);
+  else startApp(D, BOARDS[b]);
 }
 async function refresh(){
   if(!curKey) return;
@@ -813,7 +820,9 @@ async function refresh(){
     loadEnc('skr.enc.js').then(E => decrypt(curKey, E)).then(D => show('skr', D)),
     loadEnc('bct.enc.js').then(E => decrypt(curKey, E)).then(D => show('bct', D)),
     loadEnc('pnc.enc.js').then(E => decrypt(curKey, E)).then(D => show('pnc', D)),
-    loadEnc('fx.enc.js').then(E => decrypt(curKey, E)).then(D => show('fx', D))
+    loadEnc('fx.enc.js').then(E => decrypt(curKey, E)).then(D => show('fx', D)),
+    // AIS 는 키 등록 전에는 파일이 없을 수 있어 실패로 치지 않음
+    loadEnc('ais.enc.js').then(E => decrypt(curKey, E)).then(D => show('ais', D)).catch(() => {})
   ]);
   setChecked(res.every(r => r.status === 'fulfilled'));
 }
@@ -830,6 +839,7 @@ async function open(D, raw){
   if(!lastUpdated.bct) BOARDS.bct.empty();
   if(!lastUpdated.pnc) BOARDS.pnc.empty();
   if(window.FX_ENC){ try { show('fx', await decrypt(raw, window.FX_ENC)); } catch(e){} }
+  if(window.AIS_ENC){ try { show('ais', await decrypt(raw, window.AIS_ENC)); } catch(e){} }
   if(!lastUpdated.fx) document.getElementById('fx-kpis').innerHTML = '<div class="empty">환율 데이터를 아직 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</div>';
   initPortal();
   refresh();                                   // 처음 열 때도 최신 파일을 한 번 더 확인 (브라우저 캐시 대비)
@@ -960,7 +970,34 @@ const WIND_PORTS = [
   ['목포', 34.78, 126.36, 9], ['포항', 36.03, 129.42, 9]
 ];
 const WPOS_KEY = 'hc_wind_center';
-let windPos = (() => { try { return JSON.parse(localStorage.getItem(WPOS_KEY)) || null; } catch(e){ return null; } })() || {name:'남해안', lat:35.0, lon:128.5, zoom:6};
+let windPos = (() => { try { return JSON.parse(localStorage.getItem(WPOS_KEY)) || null; } catch(e){ return null; } })() || {name:'AIS'};
+let AIS_POS = null, windCenterKey = '';
+// 실제 Windy 중심: 'AIS' 는 배 위치를 따라감 (위치가 아직 없으면 남해안)
+function windCenter(){
+  if(windPos.name === 'AIS') return AIS_POS ? {lat:AIS_POS.lat, lon:AIS_POS.lon, zoom:8} : {lat:35.0, lon:128.5, zoom:6};
+  return windPos;
+}
+function showAis(D){
+  const P = D.position, el = document.getElementById('aisInfo');
+  if(!P){ el.innerHTML = '<span class="dim">AIS 위치를 아직 받지 못했습니다.</span>'; return; }
+  const moved = !AIS_POS || Math.abs(AIS_POS.lat - P.lat) > 0.02 || Math.abs(AIS_POS.lon - P.lon) > 0.02;
+  AIS_POS = P;
+  const t = P.time ? new Date(String(P.time).replace(' +0000 UTC','Z').replace(/(\.\d{3})\d*/, '$1').replace(' ', 'T')) : null;
+  const ok = t && !isNaN(t), ago = ok ? Math.round((Date.now() - t.getTime())/60000) : null;
+  const k = ok ? new Date(t.getTime() + 9*3600e3) : null, p2 = n => String(n).padStart(2,'0');
+  const when = ok ? `${p2(k.getUTCMonth()+1)}/${p2(k.getUTCDate())} ${p2(k.getUTCHours())}:${p2(k.getUTCMinutes())}` : '-';
+  const agoTxt = ago==null ? '' : ago < 60 ? `${ago}분 전` : ago < 1440 ? `${Math.floor(ago/60)}시간 전` : `${Math.floor(ago/1440)}일 전`;
+  const ll = (v, a, b) => `${Math.abs(v).toFixed(4)}°${v>=0?a:b}`;
+  const S = D.static || {};
+  el.innerHTML = `<span class="dim">AIS 최신 위치</span> <b>${ll(P.lat,'N','S')} ${ll(P.lon,'E','W')}</b>`
+    + (P.sog!=null ? ` · 속력 <b>${Number(P.sog).toFixed(1)} kn</b>` : '')
+    + (P.cog!=null ? ` · 침로 <b>${Math.round(P.cog)}°</b>` : '')
+    + (P.nav ? ` · ${escH(P.nav)}` : '')
+    + (S.destination ? ` · 목적지 <b>${escH(S.destination)}</b>` : '')
+    + ` · 수신 ${when} KST <span class="${ago!=null && ago>120?'old':'dim'}">(${agoTxt}${ago!=null && ago>120?' · 위치가 오래됨':''})</span>`;
+  drawWindPos();
+  if(windPos.name === 'AIS' && moved && document.getElementById('windMap').src) loadWindMap(true);
+}
 // '35.10, 129.04' · '35°06.0'N 129°02.4'E' · '35 06 N 129 02 E' 같은 형식을 위도·경도(도)로
 function parseLatLon(t){
   const u = String(t).toUpperCase().replace(/[′’']/g,"'").replace(/[″”"]/g,'"');
@@ -987,13 +1024,21 @@ function setWindPos(p){
   drawWindPos(); loadWindMap(true);
 }
 function drawWindPos(){
-  document.getElementById('wposBtns').innerHTML = WIND_PORTS.map(([n]) => `<button type="button" class="pb ${windPos.name===n?'on':''}" data-p="${n}">${n}</button>`).join(' ');
+  document.getElementById('wposBtns').innerHTML =
+    `<button type="button" class="pb ${windPos.name==='AIS'?'on':''}" data-p="AIS" title="AIS로 받은 OCEAN ACE 11 위치를 따라갑니다">배 위치(AIS)</button> ` +
+    WIND_PORTS.map(([n]) => `<button type="button" class="pb ${windPos.name===n?'on':''}" data-p="${n}">${n}</button>`).join(' ');
   document.querySelectorAll('#wposBtns .pb').forEach(b => b.onclick = () => {
+    document.getElementById('wposMsg').textContent = '';
+    if(b.dataset.p === 'AIS'){
+      if(!AIS_POS) document.getElementById('wposMsg').textContent = 'AIS 위치를 아직 받지 못해 남해안 중심으로 엽니다';
+      setWindPos({name:'AIS'}); return;
+    }
     const [n, lat, lon, zoom] = WIND_PORTS.find(x => x[0] === b.dataset.p);
     document.getElementById('wposMsg').textContent = '';
     setWindPos({name:n, lat, lon, zoom});
   });
-  document.getElementById('wposCap').textContent = windPos.name === '좌표' ? `${windPos.lat}, ${windPos.lon}` : windPos.name;
+  document.getElementById('wposCap').textContent = windPos.name === '좌표' ? `${windPos.lat}, ${windPos.lon}`
+    : windPos.name === 'AIS' ? (AIS_POS ? '배 위치(AIS)' : '남해안(AIS 대기)') : windPos.name;
 }
 function goWindInput(){
   const p = parseLatLon(document.getElementById('wposIn').value), msg = document.getElementById('wposMsg');
@@ -1009,7 +1054,7 @@ function loadWindMap(force){
   const layer = document.getElementById('windLayer').value;
   if(f.dataset.layer === layer && !force) return;
   f.dataset.layer = layer;
-  const {lat, lon, zoom} = windPos;
+  const {lat, lon, zoom} = windCenter();
   const q = new URLSearchParams({ lat:String(lat), lon:String(lon), detailLat:String(lat), detailLon:String(lon), zoom:String(zoom),
     level:'surface', overlay:layer, product:'ecmwf', menu:'', message:'true', marker:'true', calendar:'now',
     pressure:'', type:'map', location:'coordinates', detail:'', metricWind:'m/s', metricTemp:'°C', radarRange:'-1' });

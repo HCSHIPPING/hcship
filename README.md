@@ -44,9 +44,10 @@ BPTC(신선대·감만 터미널) 정보조회서비스의 **선석배정 현황
 | 파일 | 역할 |
 |---|---|
 | `index.html` | 대시보드 (외부 라이브러리 없음) |
-| `data/skr.enc.js`, `data/bct.enc.js`, `data/pnc.enc.js`, `data/fx.enc.js` | 수집된 데이터 (암호화, 배포 때마다 생성) |
+| `data/skr.enc.js`, `data/bct.enc.js`, `data/pnc.enc.js`, `data/fx.enc.js`, `data/ais.enc.js` | 수집된 데이터 (암호화, 배포 때마다 생성) |
 | `scripts/fetch_bptc.py` | BPTC SKR·HAS 수집 스크립트 (`OPER_CD=SKR,HAS`) |
 | `scripts/fetch_bct.py` | BCT SKR·HAS 수집 스크립트 (`BCT_OPER_CD=SKR,HAS`) |
+| `scripts/fetch_ais.py` | OCEAN ACE 11 AIS 위치 수집 (aisstream.io, Secrets 에 `AISSTREAM_API_KEY` 필요) |
 | `scripts/fetch_fx.py` | 하나은행 USD 환율 수집 스크립트 (`FX_DAYS=10`) |
 | `scripts/fetch_pnc.py` | PNC SKR·HAS 수집 스크립트 (`PNC_OPER_CD=SKR,HAS`) |
 | `scripts/fetch_bptc.ps1` | 같은 수집을 Windows에서 수동 실행할 때 |
