@@ -405,6 +405,12 @@ tr:hover td{background:var(--accent-soft)}
 .nm-charts a{font-size:12px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-variant-numeric:tabular-nums}
 .nm-charts a:hover{border-color:var(--accent);color:var(--accent)}
 .nm-charts a.hit{background:var(--hull);border-color:var(--hull);color:#fff}
+.nm-col{display:flex;flex-direction:column;gap:16px}
+.nm-col section{margin-bottom:0}
+.nm-sp .k{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--s-plan-soft);color:var(--s-plan)}
+.nm-sp .en{font-size:13px;font-weight:600;margin:2px 0 1px}
+.nm-sp .ja{font-size:12px;color:var(--muted);margin-bottom:6px}
+.nm-sp .old{opacity:.55}
 .nm-charts .grp1{display:inline-flex;gap:3px;align-items:center;font-size:12px;color:var(--muted)}
 /* 주요 지수: 묶음 제목 · 국제유가 (계열 색 = 데이터 시각화 기본 범주형 1~3번) */
 .grp{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:26px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--line);font-size:18px}
@@ -851,10 +857,16 @@ footer a{color:var(--accent)}
       <h2>한국 항행통보 · 보정도 <span class="cnt">국립해양조사원 · 최근 호가 위</span></h2>
       <ul class="nm-list" id="nm-kr"></ul>
     </section>
+    <div class="nm-col">
     <section>
-      <h2>일본 水路通報 · 補正図 <span class="cnt">해상보안청 해양정보부 · 최근 호가 위</span></h2>
+      <h2>일본 水路通報 · 補正図 <span class="cnt">해상보안청 해양정보부 · 일문·영문 · 최근 호가 위</span></h2>
       <ul class="nm-list" id="nm-jp"></ul>
     </section>
+    <section class="nm-sp">
+      <h2>일본 연간 · 색인 · 임시 간행물 <span class="cnt">올해 발행분 전체 · 종류별 최신판 표시</span></h2>
+      <ul class="nm-list" id="nm-jp-sp"></ul>
+    </section>
+    </div>
   </div>
   <p class="src">
     출처: <a href="https://www.khoa.go.kr/kcom/cnt/selectContentsPage.do?cntId=31302000" target="_blank" rel="noopener">국립해양조사원 항행통보</a>
@@ -1360,9 +1372,19 @@ function renderNm(D){
       return `<span class="grp1">${a(all ? all.url : parts[0].url, c.chart + (all ? ' 전체' : ''), match(c.chart) ? 'hit' : '')}${parts.map(p => a(p.url, p.label.split('-').pop())).join('')}</span>`;
     }).join('');
     return `<li class="nm-it ${q && !hit ? 'dim' : ''}">${head(x.no ? `第${x.no}号` : (x.title || '-'), x.date)}
-      <div class="nm-files">${x.url ? a(x.url, '水路通報 PDF', 'main') : ''}${(x.extra||[]).map(e => a(e.url, e.title)).join('')}</div>
+      <div class="nm-files">${x.url ? a(x.url, '水路通報 PDF', 'main') : ''}${x.url_en ? a(x.url_en, 'English PDF') : ''}${(x.extra||[]).map(e => a(e.url, e.title) + (e.url_en ? a(e.url_en, e.title_en || 'English') : '')).join('')}</div>
       ${jpTr(x) ? `<details ${hit ? 'open' : ''}><summary>海図別補正図 <b>${jpTr(x)}종</b></summary><div class="nm-charts">${charts}</div></details>` : '<details><summary>補正図 없음</summary></details>'}
     </li>`; }).join('') : '<li class="empty">자료가 없습니다.</li>';
+  // 일본 연간·색인·임시 간행물: 종류별 가장 최근 것을 '최신', 지난 임시·예고 목록은 흐리게
+  const KIND = {annual:'연간판 (要覧)', index:'수로통보 색인', temp:'임시·예고 목록', usf:'주일미군 해상훈련구역 목록', other:'기타'};
+  const sp = D.jp_special || [], seenK = {};
+  $('nm-jp-sp').innerHTML = sp.length ? sp.map(s => {
+    const latest = !seenK[s.kind]; seenK[s.kind] = 1;
+    const old = !latest && s.kind === 'temp';
+    return `<li class="nm-it ${old ? 'old' : ''}"><div class="nm-hd"><span class="k">${KIND[s.kind] || KIND.other}</span><span class="d">${md(s.date)}</span>${latest && s.kind !== 'index' ? '<span class="nm-new">최신</span>' : ''}${old ? '<span class="d">이전판</span>' : ''}</div>
+      ${s.title_en ? `<div class="en">${escH(s.title_en)}</div>` : ''}<div class="ja">${escH(s.title)}</div>
+      <div class="nm-files">${s.url_en ? a(s.url_en, 'English PDF', 'main') : ''}${a(s.url, '日本語 PDF')}</div></li>`;
+  }).join('') : '<li class="empty">자료가 없습니다.</li>';
   $('nm-hint').textContent = q ? (hits ? `${q} 해도 보정도가 있는 호: ${hits}개` : `최근 12주에 ${q} 해도 보정도가 없습니다.`) : '입력하면 그 해도의 보정도가 있는 호만 진하게 표시합니다.';
 }
 document.addEventListener('input', e => { if(e.target.id === 'nm-q' && NM_LAST) renderNm(NM_LAST); });

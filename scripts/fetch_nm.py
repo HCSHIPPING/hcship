@@ -5,7 +5,9 @@
 - 한국: 국립해양조사원 항행통보 (국문 PDF·HWP, 영문 PDF, 보정도 통합 PDF) + 해도별 보정도
     https://www.khoa.go.kr/kcom/cnt/selectContentsPage.do?cntId=31302000  (항행통보)
     https://www.khoa.go.kr/kcom/cnt/selectContentsPage.do?cntId=31303000  (보정도)
-- 일본: 해상보안청 해양정보부 水路通報 + 海図別補正図
+- 일본: 해상보안청 해양정보부 水路通報(일문·영문) + 海図別補正図
+        + 올해 연간·색인·임시 간행물 (水路通報要覧/ANNUAL EDITION, 索引/Numerical Index,
+          一時関係及び予告一覧/TEMPORARY & PRELIMINARY, 在日米軍海上訓練区域/U.S. Forces Sea Training Areas)
     https://www1.kaiho.mlit.go.jp/TUHO/tuho/nm.html
 - 기간: 최근 NM_WEEKS(기본 12)주
 
@@ -121,23 +123,72 @@ def xml_members(t):
             for m in re.findall(r"<Member>(.*?)</Member>", t, re.S)]
 
 
+def jp_lists(y):
+    """그 해 일본 水路通報 목록: 일문(JP) 항목마다 같은 파일 번호의 영문(EG) 제목·주소를 붙임."""
+    def full(u):
+        return JCG + u if u.startswith("/") else u
+    eg = {}
+    try:
+        for m in xml_members(get(JCG + "/TUHO/tuho/cgi/notices.cgi", {"YEAR": y, "LANG": "EG"})):
+            eg[m.get("url", "").rsplit("/", 1)[-1]] = (m.get("title", ""), full(m.get("url", "")))
+    except Exception as e:  # noqa: BLE001  (영문 목록이 없어도 일문 목록은 씀)
+        print(f"경고: 일본 영문 목록 {y} 조회 실패: {e}", file=sys.stderr)
+    rows = []
+    for m in xml_members(get(JCG + "/TUHO/tuho/cgi/notices.cgi", {"YEAR": y, "LANG": "JP"})):
+        dm = re.match(r"(\d+)月(\d+)日", m.get("press_date", ""))
+        if not dm:
+            continue
+        te, ue = eg.get(m.get("url", "").rsplit("/", 1)[-1], ("", ""))
+        rows.append({**m, "date": f"{y}-{int(dm.group(1)):02d}-{int(dm.group(2)):02d}",
+                     "url": full(m.get("url", "")), "title_en": te, "url_en": ue})
+    return rows
+
+
+def special_kind(r):
+    s = (r.get("title_en", "") + " " + r.get("title", "")).upper()
+    if "TEMPORARY" in s or "一時関係" in s:
+        return "temp"
+    if "TRAINING" in s or "訓練" in s:
+        return "usf"
+    if "INDEX" in s or "索引" in s:
+        return "index"
+    if "ANNUAL" in s or "要覧" in s:
+        return "annual"
+    return "other"
+
+
 def jp_notices(start, end):
-    issues = {}
-    for y in sorted({start.year, end.year}):
-        for m in xml_members(get(JCG + "/TUHO/tuho/cgi/notices.cgi", {"YEAR": y, "LANG": "JP"})):
-            dm = re.match(r"(\d+)月(\d+)日", m.get("press_date", ""))
-            if not dm:
-                continue
-            d = f"{y}-{int(dm.group(1)):02d}-{int(dm.group(2)):02d}"
+    """(최근 주간 호 목록, 올해 연간·색인·임시 간행물 목록)"""
+    issues, specials = {}, []
+    years = sorted({start.year, end.year})
+    by_year = {y: jp_lists(y) for y in years}
+    for y in years:
+        for m in by_year[y]:
+            d = m["date"]
+            nm = re.match(r"第(\d+)号$", m.get("title", ""))
+            if not nm and y == end.year:
+                specials.append({"date": d, "kind": special_kind(m), "title": m.get("title", ""), "url": m["url"],
+                                 "title_en": html.unescape(m["title_en"]), "url_en": m["url_en"]})
             if not (f"{start}" <= d <= f"{end}"):
                 continue
-            url = JCG + m.get("url", "") if m.get("url", "").startswith("/") else m.get("url", "")
-            nm = re.match(r"第(\d+)号$", m.get("title", ""))
-            it = issues.setdefault(d, {"no": None, "date": d, "title": "", "url": "", "extra": [], "tracing_id": "", "tracings": []})
+            it = issues.setdefault(d, {"no": None, "date": d, "title": "", "url": "", "url_en": "", "extra": [],
+                                       "tracing_id": "", "tracings": []})
             if nm:
-                it.update(no=int(nm.group(1)), title=m["title"], url=url, tracing_id=m.get("hoseizu_url", ""))
+                it.update(no=int(nm.group(1)), title=m["title"], url=m["url"], url_en=m["url_en"],
+                          tracing_id=m.get("hoseizu_url", ""))
             else:
-                it["extra"].append({"title": m.get("title", ""), "url": url})
+                it["extra"].append({"title": m.get("title", ""), "url": m["url"],
+                                    "title_en": html.unescape(m["title_en"]), "url_en": m["url_en"]})
+    # 올해 연간판이 아직 없으면(연초) 작년 연간판·색인을 함께 보여 줌
+    if not any(s["kind"] == "annual" for s in specials):
+        try:
+            for m in jp_lists(end.year - 1):
+                if not re.match(r"第\d+号$", m.get("title", "")) and special_kind(m) in ("annual", "index", "usf"):
+                    specials.append({"date": m["date"], "kind": special_kind(m), "title": m.get("title", ""), "url": m["url"],
+                                     "title_en": html.unescape(m["title_en"]), "url_en": m["url_en"]})
+        except Exception as e:  # noqa: BLE001
+            print(f"경고: 일본 작년 목록 조회 실패: {e}", file=sys.stderr)
+    specials.sort(key=lambda s: s["date"], reverse=True)
     out = sorted(issues.values(), key=lambda x: x["date"], reverse=True)
     for it in out:
         if it["tracing_id"]:
@@ -152,7 +203,7 @@ def jp_notices(start, end):
                 c["parts"].append({"label": r.get("kosu", ""), "url": JCG + r.get("pdf_path", "")})
             it["tracings"] = list(charts.values())
         del it["tracing_id"]
-    return out
+    return out, specials
 
 
 # ---------------------------------------------------------------- 저장
@@ -185,7 +236,7 @@ def main():
                 return
 
     start = (now - timedelta(weeks=WEEKS)).date()
-    kr, jp, errs = [], [], []
+    kr, jp, jp_special, errs = [], [], [], []
     try:
         kr = kr_notices(start, now.date())
         tr = kr_tracings(sorted({int(x["date"][:4]) for x in kr}))
@@ -196,7 +247,7 @@ def main():
     except Exception as e:  # noqa: BLE001
         errs.append(f"한국: {e}")
     try:
-        jp = jp_notices(start, now.date())
+        jp, jp_special = jp_notices(start, now.date())
     except Exception as e:  # noqa: BLE001
         errs.append(f"일본: {e}")
     if not kr and not jp:
@@ -211,6 +262,7 @@ def main():
         "errors": errs,
         "kr": kr,
         "jp": jp,
+        "jp_special": jp_special,
     }
     if DRY:
         print(json.dumps(payload, ensure_ascii=False, indent=1))
