@@ -1,4 +1,4 @@
-name: Update portal data (SINOKOR · BPTC, BCT, PNC · USD rate · Oil)
+name: Update portal data (SINOKOR · BPTC, BCT, PNC · USD rate · Oil · NtM)
 
 on:
   schedule:
@@ -68,6 +68,14 @@ jobs:
         env:
           SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
         run: python scripts/fetch_oil.py
+
+      # 한국·일본 항행통보 · 보정도 목록 (주 1회 발행 → 1시간마다만 새로 조회) — 실패해도 다른 데이터 배포는 계속
+      - name: Fetch KR/JP Notices to Mariners list and encrypt
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+        run: python scripts/fetch_nm.py
 
       # OCEAN ACE 11 AIS 위치 (aisstream.io, 키가 없으면 건너뜀) — 실패해도 다른 데이터 배포는 계속
       - name: Fetch OCEAN ACE 11 AIS position and encrypt

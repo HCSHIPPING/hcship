@@ -9,7 +9,8 @@
 │   ├─ CLS KOREA호 업무          → SINOKOR 선대 현황  (#/hcshipping/cls-korea)
 │                                  SINOKOR 선대 현황 · BCT (#/hcshipping/cls-korea/bct)
 │                                  SINOKOR 선대 현황 · PNC (#/hcshipping/cls-korea/pnc)
-│   └─ 주요 지수                 → USD 환율(하나은행) · 국제유가 Dubai·Brent·WTI (#/hcshipping/fx)
+│   ├─ 주요 지수                 → USD 환율(하나은행) · 국제유가 Dubai·Brent·WTI (#/hcshipping/fx)
+│   └─ 항행간행물                → 한국·일본 항행통보 · 보정도 (#/hcshipping/nm)
 └─ 에이치씨진성(주)
     ├─ 오리엔트조선소            (준비 중)
     ├─ 삼성중공업                (준비 중)
@@ -47,16 +48,25 @@ BPTC(신선대·감만 터미널) 정보조회서비스의 **선석배정 현황
 - 오피넷은 현지 거래일(T) 가격을 다음 날(T+1, 화~토)에 올립니다. 휴장일(가격 0)은 '-' 로 표시합니다.
 - 전일 대비는 유종별 직전 거래일 가격과 비교해 계산
 
+## 항행간행물 · 한국·일본 항행통보 · 보정도
+
+매주 금요일 발행되는 항행통보와 보정도를 **최근 12주** 목록으로 보여 줍니다. 파일은 각 기관 사이트에서 바로 내려받습니다.
+- 한국(국립해양조사원): 호별 국문 PDF · 영문 PDF · 국문 HWP · 보정도 전체 PDF, 해도별 보정도
+- 일본(해상보안청 해양정보부): 호별 水路通報 PDF(一時関係及び予告一覧 등 함께), 海図別補正図
+- 해도 번호로 찾기: 입력한 해도의 보정도가 있는 호만 진하게 표시
+- 주 1회 발행이라 예약 실행에서는 1시간마다만 새로 조회합니다 (`NM_REFRESH_MIN=60`, 기간 `NM_WEEKS=12`).
+
 ## 구성
 | 파일 | 역할 |
 |---|---|
 | `index.html` | 대시보드 (외부 라이브러리 없음) |
-| `data/skr.enc.js`, `data/bct.enc.js`, `data/pnc.enc.js`, `data/fx.enc.js`, `data/oil.enc.js`, `data/ais.enc.js` | 수집된 데이터 (암호화, 배포 때마다 생성) |
+| `data/skr.enc.js`, `data/bct.enc.js`, `data/pnc.enc.js`, `data/fx.enc.js`, `data/oil.enc.js`, `data/nm.enc.js`, `data/ais.enc.js` | 수집된 데이터 (암호화, 배포 때마다 생성) |
 | `scripts/fetch_bptc.py` | BPTC SKR·HAS 수집 스크립트 (`OPER_CD=SKR,HAS`) |
 | `scripts/fetch_bct.py` | BCT SKR·HAS 수집 스크립트 (`BCT_OPER_CD=SKR,HAS`) |
 | `scripts/fetch_ais.py` | OCEAN ACE 11 AIS 위치 수집 (aisstream.io, Secrets 에 `AISSTREAM_API_KEY` 필요) |
 | `scripts/fetch_fx.py` | 하나은행 USD 환율 수집 스크립트 (`FX_DAYS=10`) |
 | `scripts/fetch_oil.py` | 오피넷 국제유가 Dubai·Brent·WTI 수집 스크립트 (`OIL_DAYS=10`) |
+| `scripts/fetch_nm.py` | 한국·일본 항행통보 · 보정도 목록 수집 스크립트 (`NM_WEEKS=12`) |
 | `scripts/fetch_pnc.py` | PNC SKR·HAS 수집 스크립트 (`PNC_OPER_CD=SKR,HAS`) |
 | `scripts/fetch_bptc.ps1` | 같은 수집을 Windows에서 수동 실행할 때 |
 | `.github/workflows/update.yml` | 5분마다 수집 → Pages 배포 |
