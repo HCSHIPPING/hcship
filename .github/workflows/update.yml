@@ -1,4 +1,4 @@
-name: Update portal data (SINOKOR · BPTC, BCT, PNC · USD rate)
+name: Update portal data (SINOKOR · BPTC, BCT, PNC · USD rate · Oil)
 
 on:
   schedule:
@@ -61,6 +61,13 @@ jobs:
         env:
           SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
         run: python scripts/fetch_fx.py
+
+      # 오피넷 국제유가 Dubai·Brent·WTI (10일 전 ~ 오늘) — 실패해도 다른 데이터 배포는 계속
+      - name: Fetch Opinet crude oil prices and encrypt
+        continue-on-error: true
+        env:
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+        run: python scripts/fetch_oil.py
 
       # OCEAN ACE 11 AIS 위치 (aisstream.io, 키가 없으면 건너뜀) — 실패해도 다른 데이터 배포는 계속
       - name: Fetch OCEAN ACE 11 AIS position and encrypt

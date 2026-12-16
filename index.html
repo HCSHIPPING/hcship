@@ -378,6 +378,23 @@ tr:hover td{background:var(--accent-soft)}
 .fxtip b{font-size:14px}
 #fx-table tr.now td{background:var(--hull-soft);font-weight:700}
 #fx-table td.num{font-variant-numeric:tabular-nums}
+/* 주요 지수: 묶음 제목 · 국제유가 (계열 색 = 데이터 시각화 기본 범주형 1~3번) */
+.grp{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:26px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--line);font-size:18px}
+.grp:first-of-type{margin-top:6px}
+.grp small{color:var(--muted);font-size:12.5px;font-weight:500}
+.oil-root{--oil-1:#257de0;--oil-2:#f47230;--oil-3:#00b894}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .oil-root{--oil-1:#338ced;--oil-2:#e76624;--oil-3:#00a888} }
+:root[data-theme="dark"] .oil-root{--oil-1:#338ced;--oil-2:#e76624;--oil-3:#00a888}
+:root[data-theme="light"] .oil-root{--oil-1:#257de0;--oil-2:#f47230;--oil-3:#00b894}
+.oil-root .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.oil-root .s1{background:var(--oil-1)} .oil-root .s2{background:var(--oil-2)} .oil-root .s3{background:var(--oil-3)}
+.oil-root .kpi .v{color:var(--ink)}
+.oil-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin:0 0 6px}
+.fxc .ln.o1{stroke:var(--oil-1)} .fxc .ln.o2{stroke:var(--oil-2)} .fxc .ln.o3{stroke:var(--oil-3)}
+.fxc .pt.o1{fill:var(--oil-1)} .fxc .pt.o2{fill:var(--oil-2)} .fxc .pt.o3{fill:var(--oil-3)}
+.fxc .dl{fill:var(--ink);font-size:12px;font-weight:700}
+#oil-table td.num{font-variant-numeric:tabular-nums}
+#oil-table th.grpc{border-left:1px solid var(--line)}
 /* CLS KOREA 보드 전환 (SINOKOR·BPTC / BCT / PNC) */
 .bsw{display:flex;justify-content:center;gap:6px;margin:40px auto -16px;padding:5px;width:max-content;max-width:100%;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
 .bsw a{padding:9px 20px;border-radius:9px;color:var(--muted);text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
@@ -745,14 +762,15 @@ footer a{color:var(--accent)}
   </div>
   </div>
 
-  <!-- 에이치씨해운(주) > 환율조회 -->
+  <!-- 에이치씨해운(주) > 주요 지수 (USD 환율 · 국제유가) -->
   <div id="view-fx" class="view" hidden>
   <div class="stitle">
-    <h3>USD 환율 조회</h3>
-    <p>하나은행 고시환율 · 미국 달러(USD) · 10일 전 ~ 오늘 비교</p>
-    <div class="meta">데이터 갱신 <b id="fx-updated">-</b> · 조회기간 <span id="fx-period">-</span></div>
+    <h3>주요 지수</h3>
+    <p>USD 환율(하나은행 고시환율) · 국제유가 Dubai · Brent · WTI · 10일 전 ~ 오늘 비교</p>
+    <div class="meta">환율 갱신 <b id="fx-updated">-</b> · 유가 갱신 <b id="oil-updated">-</b> · 조회기간 <span id="fx-period">-</span></div>
     <div class="autoref"><i></i>5분마다 자동 새로고침 · <b>-</b></div>
   </div>
+  <h3 class="grp">USD 환율 <small>하나은행 고시환율 · 미국 달러(USD)</small></h3>
   <div class="kpis" id="fx-kpis"></div>
   <section>
     <h2>매매기준율 추이 <span class="cnt">일자별 최초 고시 기준 · 점에 마우스를 올리면 상세 · 빨간 점선 = 오늘 현재</span></h2>
@@ -766,6 +784,24 @@ footer a{color:var(--accent)}
     출처: <a href="https://www.kebhana.com/cont/mall/mall15/mall1501/index.jsp" target="_blank" rel="noopener">하나은행 환율조회 · 고시환율</a>
     (기간환율변동 · 일중환율변동) · 전일 대비 = 직전 영업일 매매기준율과 비교 · 5분마다 자동 갱신
   </p>
+
+  <div class="oil-root">
+  <h3 class="grp">국제유가 <small>Dubai · Brent · WTI · 단위 $/bbl</small></h3>
+  <div class="kpis" id="oil-kpis"></div>
+  <section>
+    <h2>유종별 가격 추이 <span class="cnt">거래일 기준 · 점에 마우스를 올리면 세 유종 비교</span></h2>
+    <div class="oil-legend"><span><i class="sw s1"></i>Dubai (현물)</span><span><i class="sw s2"></i>Brent (ICE 선물)</span><span><i class="sw s3"></i>WTI (NYMEX 선물)</span></div>
+    <div class="fxc" id="oil-chart"></div>
+  </section>
+  <section>
+    <h2>일자별 유가 비교 <span class="cnt">단위: 달러/배럴 · 최근 거래일이 위 · 전일 대비 = 직전 거래일과 비교</span></h2>
+    <div class="tbl-scroll" id="oil-table"></div>
+  </section>
+  <p class="src">
+    출처: <a href="https://www.opinet.co.kr/glopcoilSelect.do" target="_blank" rel="noopener">오피넷(한국석유공사) 국제유가 · 원유</a>
+    · Dubai = 싱가포르 거래 현물 추정값, Brent = ICE 선물, WTI = NYMEX 선물 · 현지 거래일(T) 가격이 다음 날(T+1, 화~토) 반영 · 휴장일은 '-' · 5분마다 자동 갱신
+  </p>
+  </div>
   </div>
 
   <footer><span class="en">HC GROUP PORTAL SYSTEM</span> · 에이치씨해운(주) · 에이치씨진성(주) 내부 업무용</footer>
@@ -775,6 +811,7 @@ footer a{color:var(--accent)}
 <script src="data/bct.enc.js"></script>
 <script src="data/pnc.enc.js"></script>
 <script src="data/fx.enc.js"></script>
+<script src="data/oil.enc.js"></script>
 <script src="data/ais.enc.js"></script>
 <script>
 // ---- 비밀번호 잠금 (데이터는 AES-256-CBC 로 암호화되어 있음, 키 = PBKDF2-SHA256) ----
@@ -800,7 +837,7 @@ async function decrypt(raw, E = window.BERTH_ENC){
 // ---- 5분마다 새 데이터 자동 반영 ----
 const REFRESH_MS = 5 * 60 * 1000;
 let curKey = null, lastCheck = 0;
-const lastUpdated = {skr:null, bct:null, pnc:null, fx:null, ais:null};
+const lastUpdated = {skr:null, bct:null, pnc:null, fx:null, oil:null, ais:null};
 async function loadEnc(file){
   const txt = await (await fetch(`data/${file}?t=` + Date.now(), {cache:'no-store'})).text();
   return JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
@@ -810,6 +847,7 @@ function show(b, D){
   if(D.updated_at === lastUpdated[b]) return;
   lastUpdated[b] = D.updated_at;
   if(b === 'fx'){ FX_LAST = D; renderFx(D); }
+  else if(b === 'oil'){ OIL_LAST = D; renderOil(D); }
   else if(b === 'ais') showAis(D);
   else startApp(D, BOARDS[b]);
 }
@@ -821,6 +859,7 @@ async function refresh(){
     loadEnc('bct.enc.js').then(E => decrypt(curKey, E)).then(D => show('bct', D)),
     loadEnc('pnc.enc.js').then(E => decrypt(curKey, E)).then(D => show('pnc', D)),
     loadEnc('fx.enc.js').then(E => decrypt(curKey, E)).then(D => show('fx', D)),
+    loadEnc('oil.enc.js').then(E => decrypt(curKey, E)).then(D => show('oil', D)),
     // AIS 는 키 등록 전에는 파일이 없을 수 있어 실패로 치지 않음
     loadEnc('ais.enc.js').then(E => decrypt(curKey, E)).then(D => show('ais', D)).catch(() => {})
   ]);
@@ -839,8 +878,10 @@ async function open(D, raw){
   if(!lastUpdated.bct) BOARDS.bct.empty();
   if(!lastUpdated.pnc) BOARDS.pnc.empty();
   if(window.FX_ENC){ try { show('fx', await decrypt(raw, window.FX_ENC)); } catch(e){} }
+  if(window.OIL_ENC){ try { show('oil', await decrypt(raw, window.OIL_ENC)); } catch(e){} }
   if(window.AIS_ENC){ try { show('ais', await decrypt(raw, window.AIS_ENC)); } catch(e){} }
   if(!lastUpdated.fx) document.getElementById('fx-kpis').innerHTML = '<div class="empty">환율 데이터를 아직 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</div>';
+  if(!lastUpdated.oil) document.getElementById('oil-kpis').innerHTML = '<div class="empty">국제유가 데이터를 아직 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</div>';
   initPortal();
   refresh();                                   // 처음 열 때도 최신 파일을 한 번 더 확인 (브라우저 캐시 대비)
   setInterval(() => { if(!document.hidden) refresh(); }, REFRESH_MS);
@@ -890,8 +931,8 @@ const ORG = [
       desc:'실시간 선박 위치(AIS) · 선박 제원', view:'view-ocean' },
     { id:'cls-korea', name:'CLS KOREA호 업무', en:'Container fleet · SINOKOR', icon:'container',
       desc:'SINOKOR 선대 운항 스케줄 · 부산 터미널(BPTC·BCT·PNC) 접안 · 본선 작업현황', view:'view-cls' },
-    { id:'fx', name:'환율조회', en:'Exchange rate · USD', icon:'fx',
-      desc:'하나은행 고시환율 USD · 10일 전 ~ 오늘 비교', view:'view-fx' }
+    { id:'fx', name:'주요 지수', en:'Key indicators · USD · Oil', icon:'fx',
+      desc:'USD 환율(하나은행) · 국제유가 Dubai·Brent·WTI · 10일 전 ~ 오늘 비교', view:'view-fx' }
   ]},
   { id:'hcjinsung', name:'에이치씨진성(주)', en:'HC JINSUNG', icon:'shipyard', units:[
     { id:'orient', name:'오리엔트조선소', en:'Shipyard', icon:'shipyard' },
@@ -931,7 +972,7 @@ function buildMenu(){
         <li><a href="#/hcshipping/cls-korea/sec-table">항차별 스케줄</a></li>
         <li><a href="#/hcshipping/cls-korea/bct-sec-now">SINOKOR · BCT</a></li>
         <li><a href="#/hcshipping/cls-korea/pnc-sec-now">SINOKOR · PNC</a></li>
-        <li><a href="#/hcshipping/fx">USD 환율 (하나은행)</a></li>
+        <li><a href="#/hcshipping/fx">주요 지수 (USD 환율 · 국제유가)</a></li>
         <li><a href="https://info.bptc.co.kr/content/index.jsp" target="_blank" rel="noopener">BPTC 사이트 ↗</a></li>
         <li><a href="https://info.bct2-4.com/infoservice/index.html" target="_blank" rel="noopener">BCT 사이트 ↗</a></li>
         <li><a href="https://svc.pncport.com/info/CMS/Ship/Info.pnc?mCode=MN014" target="_blank" rel="noopener">PNC 사이트 ↗</a></li>
@@ -1104,7 +1145,7 @@ function route(){
         document.querySelectorAll('#bsw a').forEach(a => a.classList.toggle('on', a.dataset.b === b));
       }
       if(un.view === 'view-ocean'){ loadOceanMap(); loadWindMap(); }
-      if(un.view === 'view-fx' && FX_LAST) renderFx(FX_LAST);
+      if(un.view === 'view-fx'){ if(FX_LAST) renderFx(FX_LAST); if(OIL_LAST) renderOil(OIL_LAST); }
     } else {
       document.getElementById('soonIco').innerHTML = ICONS[un.icon];
       document.getElementById('soonTitle').textContent = un.name;
@@ -1198,8 +1239,86 @@ function renderFx(D){
     r.addEventListener('mouseleave', () => { tip.hidden = true; hl.setAttribute('visibility', 'hidden'); });
   });
 }
-let FX_LAST = null;
-window.addEventListener('resize', () => { if(FX_LAST && !document.getElementById('view-fx').hidden) renderFx(FX_LAST); });
+let FX_LAST = null, OIL_LAST = null;
+window.addEventListener('resize', () => {
+  if(document.getElementById('view-fx').hidden) return;
+  if(FX_LAST) renderFx(FX_LAST);
+  if(OIL_LAST) renderOil(OIL_LAST);
+});
+
+// ---- 국제유가 (오피넷 Dubai · Brent · WTI, $/bbl) ----
+const OIL_S = [
+  {k:'dubai', n:'Dubai', full:'Dubai (현물)', c:'o1', sw:'s1'},
+  {k:'brent', n:'Brent', full:'Brent (ICE 선물)', c:'o2', sw:'s2'},
+  {k:'wti',   n:'WTI',   full:'WTI (NYMEX 선물)', c:'o3', sw:'s3'},
+];
+function renderOil(D){
+  const $ = id => document.getElementById(id);
+  const WD = ['일','월','화','수','목','금','토'];
+  const usd = v => v==null ? '-' : v.toFixed(2);
+  const chg = v => v==null ? '<span class="fx-eq">-</span>' : v>0 ? `<span class="fx-up">▲ ${v.toFixed(2)}</span>` : v<0 ? `<span class="fx-dn">▼ ${(-v).toFixed(2)}</span>` : '<span class="fx-eq">0.00</span>';
+  const md = s => `${s.slice(5,7)}/${s.slice(8,10)} (${WD[new Date(s+'T12:00:00Z').getUTCDay()]})`;
+  const days = D.days || [];
+  const u = new Date(D.updated_at), p2 = n => String(n).padStart(2,'0');
+  const k = new Date(u.getTime() + 9*3600e3);
+  $('oil-updated').textContent = `${p2(k.getUTCMonth()+1)}/${p2(k.getUTCDate())} ${p2(k.getUTCHours())}:${p2(k.getUTCMinutes())} KST`;
+
+  // KPI: 유종별 최근 거래일 가격 · 전일 대비 · 기간 범위
+  const lastOf = s => { for(let i=days.length-1; i>=0; i--) if(days[i][s.k]!=null) return days[i]; return null; };
+  $('oil-kpis').innerHTML = OIL_S.map(s => {
+    const d = lastOf(s), vs = days.map(x=>x[s.k]).filter(v=>v!=null);
+    const rng = vs.length ? `기간 ${usd(Math.min(...vs))} ~ ${usd(Math.max(...vs))}` : '';
+    return `<div class="kpi"><div class="l"><i class="sw ${s.sw}"></i>${s.full}</div><div class="v">${d ? usd(d[s.k]) : '-'}</div>
+      <div class="s">${d ? `${md(d.date)} · 전일 대비 ${chg(d[s.k+'_chg'])}` : '자료 없음'}<br>${rng}</div></div>`;
+  }).join('');
+
+  // 표: 최근 거래일이 위
+  $('oil-table').innerHTML = `<table><thead><tr><th>거래일</th>${OIL_S.map(s=>`<th class="num grpc"><i class="sw ${s.sw}"></i>${s.n}</th><th class="num">전일 대비</th>`).join('')}</tr></thead>
+    <tbody>${[...days].reverse().map(d=>`<tr><td>${md(d.date)}</td>${OIL_S.map(s=>`<td class="num"><b>${usd(d[s.k])}</b></td><td class="num">${chg(d[s.k+'_chg'])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+
+  // 차트: 세 유종 한 축($/bbl), 휴장일은 선을 끊음
+  const el = $('oil-chart');
+  if(!days.length){ el.innerHTML = '<div class="empty">자료가 없습니다.</div>'; return; }
+  const W = Math.max(320, el.clientWidth || 900), Hh = 300, m = {l:52, r:96, t:18, b:30};
+  const vals = days.flatMap(d => OIL_S.map(s=>d[s.k])).filter(v=>v!=null);
+  let y0 = Math.min(...vals), y1 = Math.max(...vals); const pad = Math.max(0.5, (y1-y0)*0.1); y0 -= pad; y1 += pad;
+  const raw = (y1-y0)/4, pw = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1,2,2.5,5,10].map(x=>x*pw).find(x=>x>=raw);
+  y0 = Math.floor(y0/step)*step; y1 = Math.ceil(y1/step)*step;
+  const X = i => m.l + (days.length===1 ? (W-m.l-m.r)/2 : i*(W-m.l-m.r)/(days.length-1));
+  const Y = v => m.t + (1-(v-y0)/(y1-y0))*(Hh-m.t-m.b);
+  const ticks = []; for(let v=y0; v<=y1+1e-9; v+=step) ticks.push(v);
+  const axf = v => v.toFixed(step < 1 ? 1 : 0);
+  let g = ticks.map(v=>`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">$${axf(v)}</text>`).join('');
+  g += days.map((d,i)=>`<text class="ax" x="${X(i)}" y="${Hh-8}" text-anchor="middle">${d.date.slice(5).replace('-','/')}</text>`).join('');
+  const ends = [];
+  OIL_S.forEach(s => {
+    let path = '', pen = false, li = -1;
+    days.forEach((d,i) => { const v = d[s.k]; if(v==null){ pen = false; return; } path += `${pen?'L':'M'}${X(i)},${Y(v)} `; pen = true; li = i; });
+    g += `<path class="ln ${s.c}" d="${path}"/>`;
+    g += days.map((d,i)=> d[s.k]==null ? '' : `<circle class="pt ${s.c}" cx="${X(i)}" cy="${Y(d[s.k])}" r="4"/>`).join('');
+    if(li >= 0) ends.push({s, x:X(li), y:Y(days[li][s.k]), v:days[li][s.k]});
+  });
+  // 끝점 라벨: 겹치지 않게 위아래로 벌림 (최소 14px 간격)
+  ends.sort((a,b)=>a.y-b.y);
+  ends.forEach((e,i)=>{ e.ly = e.y + 4; if(i && e.ly - ends[i-1].ly < 14) e.ly = ends[i-1].ly + 14; });
+  g += ends.map(e=>`<text class="dl" x="${W-m.r+8}" y="${e.ly}">${e.s.n} ${usd(e.v)}</text>`).join('');
+  g += `<line class="hl" id="oil-hl" x1="0" x2="0" y1="${m.t}" y2="${Hh-m.b}" visibility="hidden"/>`;
+  const half = days.length>1 ? (W-m.l-m.r)/(days.length-1)/2 : (W-m.l-m.r)/2;
+  g += days.map((d,i)=>`<rect class="hit" data-i="${i}" x="${X(i)-half}" y="${m.t}" width="${half*2}" height="${Hh-m.t-m.b}"/>`).join('');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="국제유가 Dubai·Brent·WTI 추이 (${days[0].date} ~ ${days[days.length-1].date})">${g}</svg><div class="fxtip" hidden></div>`;
+  const tip = el.querySelector('.fxtip'), hl = el.querySelector('#oil-hl'), sv = el.querySelector('svg');
+  el.querySelectorAll('.hit').forEach(r => {
+    r.addEventListener('mouseenter', () => {
+      const i = +r.dataset.i, d = days[i], sc = sv.clientWidth / W;
+      const top = Math.min(...OIL_S.map(s=>d[s.k]).filter(v=>v!=null).map(Y), Hh-m.b);
+      hl.setAttribute('x1', X(i)); hl.setAttribute('x2', X(i)); hl.setAttribute('visibility', 'visible');
+      tip.innerHTML = `${md(d.date)}` + OIL_S.map(s=>`<br><i class="sw ${s.sw}"></i>${s.n} <b>${usd(d[s.k])}</b> ${chg(d[s.k+'_chg'])}`).join('');
+      tip.style.left = (X(i)*sc) + 'px'; tip.style.top = (top*sc) + 'px'; tip.hidden = false;
+    });
+    r.addEventListener('mouseleave', () => { tip.hidden = true; hl.setAttribute('visibility', 'hidden'); });
+  });
+}
 
 // 보드 설정: SKR(BPTC) 는 기존 id 그대로, BCT 는 'bct-' 를 붙인 id 사용
 const BOARDS = {
