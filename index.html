@@ -378,6 +378,34 @@ tr:hover td{background:var(--accent-soft)}
 .fxtip b{font-size:14px}
 #fx-table tr.now td{background:var(--hull-soft);font-weight:700}
 #fx-table td.num{font-variant-numeric:tabular-nums}
+/* 항행간행물 (한국·일본 항행통보 · 보정도) */
+.nm-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media (max-width:980px){ .nm-grid{grid-template-columns:1fr} }
+.nm-find{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 16px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.nm-find input{font:inherit;font-size:14px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);width:220px;max-width:100%}
+.nm-find .hint{color:var(--muted);font-size:12.5px}
+.nm-list{list-style:none;margin:0;padding:0}
+.nm-it{padding:12px 2px;border-top:1px solid var(--line)}
+.nm-it:first-child{border-top:0;padding-top:4px}
+.nm-it.dim{opacity:.35}
+.nm-hd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.nm-hd b{font-size:15.5px}
+.nm-hd .d{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.nm-new{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--hull-soft);color:var(--hull)}
+.nm-files{display:flex;flex-wrap:wrap;gap:6px}
+.nm-files a{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none}
+.nm-files a:hover{border-color:var(--accent);color:var(--accent)}
+.nm-files a.main{background:var(--s-plan-soft);border-color:transparent;color:var(--s-plan)}
+.nm-files a.tr{background:var(--s-wait-soft);border-color:transparent;color:var(--s-wait)}
+.nm-files a small{font-weight:400;color:var(--muted)}
+.nm-it details{margin-top:7px}
+.nm-it summary{cursor:pointer;font-size:12.5px;color:var(--muted)}
+.nm-it summary b{color:var(--ink)}
+.nm-charts{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.nm-charts a{font-size:12px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-variant-numeric:tabular-nums}
+.nm-charts a:hover{border-color:var(--accent);color:var(--accent)}
+.nm-charts a.hit{background:var(--hull);border-color:var(--hull);color:#fff}
+.nm-charts .grp1{display:inline-flex;gap:3px;align-items:center;font-size:12px;color:var(--muted)}
 /* 주요 지수: 묶음 제목 · 국제유가 (계열 색 = 데이터 시각화 기본 범주형 1~3번) */
 .grp{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:26px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--line);font-size:18px}
 .grp:first-of-type{margin-top:6px}
@@ -804,6 +832,38 @@ footer a{color:var(--accent)}
   </div>
   </div>
 
+  <!-- 에이치씨해운(주) > 항행간행물 (한국·일본 항행통보 · 보정도) -->
+  <div id="view-nm" class="view" hidden>
+  <div class="stitle">
+    <h3>항행간행물</h3>
+    <p>매주 금요일 발행 · 한국 항행통보·보정도(국립해양조사원) · 일본 水路通報·補正図(해상보안청) · 최근 12주</p>
+    <div class="meta">목록 확인 <b id="nm-updated">-</b> · 조회기간 <span id="nm-period">-</span></div>
+    <div class="autoref"><i></i>5분마다 자동 새로고침 · <b>-</b></div>
+  </div>
+  <div class="kpis" id="nm-kpis"></div>
+  <div class="nm-find">
+    <label for="nm-q"><b>해도 번호 찾기</b></label>
+    <input id="nm-q" type="search" placeholder="예: 1411, W1246" autocomplete="off">
+    <span class="hint" id="nm-hint">입력하면 그 해도의 보정도가 있는 호만 진하게 표시합니다.</span>
+  </div>
+  <div class="nm-grid">
+    <section>
+      <h2>한국 항행통보 · 보정도 <span class="cnt">국립해양조사원 · 최근 호가 위</span></h2>
+      <ul class="nm-list" id="nm-kr"></ul>
+    </section>
+    <section>
+      <h2>일본 水路通報 · 補正図 <span class="cnt">해상보안청 해양정보부 · 최근 호가 위</span></h2>
+      <ul class="nm-list" id="nm-jp"></ul>
+    </section>
+  </div>
+  <p class="src">
+    출처: <a href="https://www.khoa.go.kr/kcom/cnt/selectContentsPage.do?cntId=31302000" target="_blank" rel="noopener">국립해양조사원 항행통보</a>
+    · <a href="https://www.khoa.go.kr/kcom/cnt/selectContentsPage.do?cntId=31303000" target="_blank" rel="noopener">보정도</a>
+    · <a href="https://www1.kaiho.mlit.go.jp/TUHO/tuho/nm.html" target="_blank" rel="noopener">海上保安庁 水路通報</a>
+    · 파일은 각 기관 사이트에서 바로 내려받습니다 · 목록은 1시간마다 새로 확인
+  </p>
+  </div>
+
   <footer><span class="en">HC GROUP PORTAL SYSTEM</span> · 에이치씨해운(주) · 에이치씨진성(주) 내부 업무용</footer>
 </div>
 
@@ -812,6 +872,7 @@ footer a{color:var(--accent)}
 <script src="data/pnc.enc.js"></script>
 <script src="data/fx.enc.js"></script>
 <script src="data/oil.enc.js"></script>
+<script src="data/nm.enc.js"></script>
 <script src="data/ais.enc.js"></script>
 <script>
 // ---- 비밀번호 잠금 (데이터는 AES-256-CBC 로 암호화되어 있음, 키 = PBKDF2-SHA256) ----
@@ -837,7 +898,7 @@ async function decrypt(raw, E = window.BERTH_ENC){
 // ---- 5분마다 새 데이터 자동 반영 ----
 const REFRESH_MS = 5 * 60 * 1000;
 let curKey = null, lastCheck = 0;
-const lastUpdated = {skr:null, bct:null, pnc:null, fx:null, oil:null, ais:null};
+const lastUpdated = {skr:null, bct:null, pnc:null, fx:null, oil:null, nm:null, ais:null};
 async function loadEnc(file){
   const txt = await (await fetch(`data/${file}?t=` + Date.now(), {cache:'no-store'})).text();
   return JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
@@ -848,6 +909,7 @@ function show(b, D){
   lastUpdated[b] = D.updated_at;
   if(b === 'fx'){ FX_LAST = D; renderFx(D); }
   else if(b === 'oil'){ OIL_LAST = D; renderOil(D); }
+  else if(b === 'nm') renderNm(D);
   else if(b === 'ais') showAis(D);
   else startApp(D, BOARDS[b]);
 }
@@ -860,6 +922,7 @@ async function refresh(){
     loadEnc('pnc.enc.js').then(E => decrypt(curKey, E)).then(D => show('pnc', D)),
     loadEnc('fx.enc.js').then(E => decrypt(curKey, E)).then(D => show('fx', D)),
     loadEnc('oil.enc.js').then(E => decrypt(curKey, E)).then(D => show('oil', D)),
+    loadEnc('nm.enc.js').then(E => decrypt(curKey, E)).then(D => show('nm', D)),
     // AIS 는 키 등록 전에는 파일이 없을 수 있어 실패로 치지 않음
     loadEnc('ais.enc.js').then(E => decrypt(curKey, E)).then(D => show('ais', D)).catch(() => {})
   ]);
@@ -879,8 +942,10 @@ async function open(D, raw){
   if(!lastUpdated.pnc) BOARDS.pnc.empty();
   if(window.FX_ENC){ try { show('fx', await decrypt(raw, window.FX_ENC)); } catch(e){} }
   if(window.OIL_ENC){ try { show('oil', await decrypt(raw, window.OIL_ENC)); } catch(e){} }
+  if(window.NM_ENC){ try { show('nm', await decrypt(raw, window.NM_ENC)); } catch(e){} }
   if(window.AIS_ENC){ try { show('ais', await decrypt(raw, window.AIS_ENC)); } catch(e){} }
   if(!lastUpdated.fx) document.getElementById('fx-kpis').innerHTML = '<div class="empty">환율 데이터를 아직 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</div>';
+  if(!lastUpdated.nm) document.getElementById('nm-kpis').innerHTML = '<div class="empty">항행간행물 목록을 아직 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</div>';
   if(!lastUpdated.oil) document.getElementById('oil-kpis').innerHTML = '<div class="empty">국제유가 데이터를 아직 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</div>';
   initPortal();
   refresh();                                   // 처음 열 때도 최신 파일을 한 번 더 확인 (브라우저 캐시 대비)
@@ -923,6 +988,7 @@ const ICONS = {
   shipyard: svgI('<path d="M9 27V5"/><path d="M9 5h17"/><path d="M9 9l5-4"/><path d="M23 5v9"/><rect x="20" y="14" width="6" height="4"/><path d="M4 27h24"/><path d="M6 27l3-5 3 5"/>'),
   waste: svgI('<path d="M7 10h18"/><path d="M13 10V7h6v3"/><path d="M9 10l1.5 17h11L23 10"/><path d="M14 15v7M18 15v7"/>'),
   fx: svgI('<circle cx="16" cy="16" r="11"/><path d="M19.5 11.5c-.8-1-2-1.5-3.5-1.5-2 0-3.5 1-3.5 2.8 0 3.8 7.5 2 7.5 6 0 1.8-1.6 3-3.8 3-1.6 0-3-.6-3.9-1.7"/><path d="M16 7.5V10M16 22v2.5"/>'),
+  nm: svgI('<path d="M7 4h13l5 5v19H7z"/><path d="M20 4v5h5"/><path d="M11 14h10M11 18h10M11 22h6"/>'),
   group: svgI('<path d="M16 4v18"/><path d="M11 9h10"/><circle cx="16" cy="6" r="2"/><path d="M6 18c0 5 4.5 8 10 8s10-3 10-8"/><path d="M4 20l2-2 2 2M24 20l2-2 2 2"/>')
 };
 const ORG = [
@@ -932,7 +998,9 @@ const ORG = [
     { id:'cls-korea', name:'CLS KOREA호 업무', en:'Container fleet · SINOKOR', icon:'container',
       desc:'SINOKOR 선대 운항 스케줄 · 부산 터미널(BPTC·BCT·PNC) 접안 · 본선 작업현황', view:'view-cls' },
     { id:'fx', name:'주요 지수', en:'Key indicators · USD · Oil', icon:'fx',
-      desc:'USD 환율(하나은행) · 국제유가 Dubai·Brent·WTI · 10일 전 ~ 오늘 비교', view:'view-fx' }
+      desc:'USD 환율(하나은행) · 국제유가 Dubai·Brent·WTI · 10일 전 ~ 오늘 비교', view:'view-fx' },
+    { id:'nm', name:'항행간행물', en:'Notices to Mariners · KR · JP', icon:'nm',
+      desc:'매주 금요일 발행 한국 항행통보·보정도 · 일본 水路通報·補正図 목록', view:'view-nm' }
   ]},
   { id:'hcjinsung', name:'에이치씨진성(주)', en:'HC JINSUNG', icon:'shipyard', units:[
     { id:'orient', name:'오리엔트조선소', en:'Shipyard', icon:'shipyard' },
@@ -948,7 +1016,8 @@ const CARD_BG = {
   'orient':        'linear-gradient(160deg,#5c7894 0%,#2b4560 55%,#101f33 100%)',
   'samsung-heavy': 'linear-gradient(160deg,#3c6e8f 0%,#1b3d5c 55%,#0a1a2e 100%)',
   'waste':         'linear-gradient(160deg,#2f8f6b 0%,#145045 50%,#082423 100%)',
-  'fx':            'linear-gradient(160deg,#c49a2c 0%,#6e5415 45%,#0a2a4f 100%)'
+  'fx':            'linear-gradient(160deg,#c49a2c 0%,#6e5415 45%,#0a2a4f 100%)',
+  'nm':            'linear-gradient(160deg,#3a7ca5 0%,#1d4566 50%,#0a1f38 100%)'
 };
 const bizCard = (co, u, showCo) => `
   <a class="bz" href="#/${co.id}/${u.id}" style="--g:${CARD_BG[u.id] || CARD_BG.orient}">
@@ -973,6 +1042,7 @@ function buildMenu(){
         <li><a href="#/hcshipping/cls-korea/bct-sec-now">SINOKOR · BCT</a></li>
         <li><a href="#/hcshipping/cls-korea/pnc-sec-now">SINOKOR · PNC</a></li>
         <li><a href="#/hcshipping/fx">주요 지수 (USD 환율 · 국제유가)</a></li>
+        <li><a href="#/hcshipping/nm">항행간행물 (한국·일본 항행통보)</a></li>
         <li><a href="https://info.bptc.co.kr/content/index.jsp" target="_blank" rel="noopener">BPTC 사이트 ↗</a></li>
         <li><a href="https://info.bct2-4.com/infoservice/index.html" target="_blank" rel="noopener">BCT 사이트 ↗</a></li>
         <li><a href="https://svc.pncport.com/info/CMS/Ship/Info.pnc?mCode=MN014" target="_blank" rel="noopener">PNC 사이트 ↗</a></li>
@@ -1245,6 +1315,57 @@ window.addEventListener('resize', () => {
   if(FX_LAST) renderFx(FX_LAST);
   if(OIL_LAST) renderOil(OIL_LAST);
 });
+
+// ---- 항행간행물 (한국·일본 항행통보 · 보정도) ----
+let NM_LAST = null;
+function renderNm(D){
+  NM_LAST = D;
+  const $ = id => document.getElementById(id);
+  const WD = ['일','월','화','수','목','금','토'];
+  const md = s => `${s.slice(5,7)}/${s.slice(8,10)} (${WD[new Date(s+'T12:00:00Z').getUTCDay()]})`;
+  const u = new Date(new Date(D.updated_at).getTime() + 9*3600e3), p2 = n => String(n).padStart(2,'0');
+  $('nm-updated').textContent = `${p2(u.getUTCMonth()+1)}/${p2(u.getUTCDate())} ${p2(u.getUTCHours())}:${p2(u.getUTCMinutes())} KST`;
+  $('nm-period').textContent = `${D.period.from} ~ ${D.period.to}`;
+  const kr = D.kr || [], jp = D.jp || [];
+  // 오늘(KST) 기준 이번 주 금요일 / 다음 금요일
+  const now = new Date(Date.now() + 9*3600e3), dow = now.getUTCDay();
+  const fri = new Date(now); fri.setUTCDate(now.getUTCDate() + ((5 - dow + 7) % 7));
+  const friS = fri.toISOString().slice(0,10), dd = Math.round((fri - new Date(now.toISOString().slice(0,10)+'T00:00:00Z'))/864e5);
+  const fresh = d => (now - new Date(d+'T00:00:00Z'))/864e5 < 7;
+  const krTr = x => (x.tracings||[]).length, jpTr = x => (x.tracings||[]).length;
+  const box = (l,v,s)=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  $('nm-kpis').innerHTML =
+    box('한국 항행통보 최신', kr[0] ? `제${kr[0].no}호` : '-', kr[0] ? `${md(kr[0].date)} 발행 · 보정도 해도 ${krTr(kr[0])}장` : '자료 없음') +
+    box('일본 水路通報 최신', jp[0] ? `第${jp[0].no}号` : '-', jp[0] ? `${md(jp[0].date)} 발행 · 補正図 해도 ${jpTr(jp[0])}종` : '자료 없음') +
+    box('다음 발행 예정', md(friS), dd === 0 ? '오늘 (금요일)' : `D-${dd} · 매주 금요일`);
+  const q = ($('nm-q').value || '').trim().toUpperCase().replace(/^[NW]/, '');
+  const match = c => q && String(c).toUpperCase().replace(/^[NW]/, '').split('_')[0] === q;
+  let hits = 0;
+  const head = (no, d, extra='') => `<div class="nm-hd"><b>${no}</b><span class="d">${md(d)}</span>${fresh(d) ? '<span class="nm-new">이번 주</span>' : ''}${extra}</div>`;
+  const a = (href, label, cls='', sub='') => `<a class="${cls}" href="${escH(href)}" target="_blank" rel="noopener">${escH(label)}${sub ? ` <small>${escH(sub)}</small>` : ''}</a>`;
+  const ORDER = ['국문PDF','영문PDF','국문HWP','보정도'];
+  $('nm-kr').innerHTML = kr.length ? kr.map(x => {
+    const files = [...x.files].sort((p,r) => ORDER.indexOf(p.label) - ORDER.indexOf(r.label));
+    const hit = (x.tracings||[]).some(c => match(c.chart)); if(hit) hits++;
+    return `<li class="nm-it ${q && !hit ? 'dim' : ''}">${head(`제${x.no}호`, x.date, x.para ? `<span class="d">제${escH(x.para)}항까지</span>` : '')}
+      <div class="nm-files">${files.map(f => a(f.url, f.label === '보정도' ? '보정도 전체' : f.label, f.label === '국문PDF' ? 'main' : f.label === '보정도' ? 'tr' : '', f.size)).join('')}</div>
+      ${krTr(x) ? `<details ${hit ? 'open' : ''}><summary>해도별 보정도 <b>${krTr(x)}장</b></summary><div class="nm-charts">${x.tracings.map(c => a(c.url, c.chart, match(c.chart) ? 'hit' : '')).join('')}</div></details>` : '<details><summary>보정도 없음</summary></details>'}
+    </li>`; }).join('') : '<li class="empty">자료가 없습니다.</li>';
+  $('nm-jp').innerHTML = jp.length ? jp.map(x => {
+    const hit = (x.tracings||[]).some(c => match(c.chart)); if(hit) hits++;
+    const charts = (x.tracings||[]).map(c => {
+      const all = c.parts.find(p => /all$/.test(p.label));
+      const parts = c.parts.filter(p => !/all$/.test(p.label));
+      if(parts.length <= 1) return a((all || parts[0]).url, c.chart, match(c.chart) ? 'hit' : '');
+      return `<span class="grp1">${a(all ? all.url : parts[0].url, c.chart + (all ? ' 전체' : ''), match(c.chart) ? 'hit' : '')}${parts.map(p => a(p.url, p.label.split('-').pop())).join('')}</span>`;
+    }).join('');
+    return `<li class="nm-it ${q && !hit ? 'dim' : ''}">${head(x.no ? `第${x.no}号` : (x.title || '-'), x.date)}
+      <div class="nm-files">${x.url ? a(x.url, '水路通報 PDF', 'main') : ''}${(x.extra||[]).map(e => a(e.url, e.title)).join('')}</div>
+      ${jpTr(x) ? `<details ${hit ? 'open' : ''}><summary>海図別補正図 <b>${jpTr(x)}종</b></summary><div class="nm-charts">${charts}</div></details>` : '<details><summary>補正図 없음</summary></details>'}
+    </li>`; }).join('') : '<li class="empty">자료가 없습니다.</li>';
+  $('nm-hint').textContent = q ? (hits ? `${q} 해도 보정도가 있는 호: ${hits}개` : `최근 12주에 ${q} 해도 보정도가 없습니다.`) : '입력하면 그 해도의 보정도가 있는 호만 진하게 표시합니다.';
+}
+document.addEventListener('input', e => { if(e.target.id === 'nm-q' && NM_LAST) renderNm(NM_LAST); });
 
 // ---- 국제유가 (오피넷 Dubai · Brent · WTI, $/bbl) ----
 const OIL_S = [
