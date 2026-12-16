@@ -228,6 +228,11 @@ html,body{overflow-x:clip}
 .vmode{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}
 .vmode .tabs{margin:0}
 .vmode select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+.wpos{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:-2px 0 12px;font-size:13px}
+.wpos .pb{font:inherit;font-size:12.5px;padding:4px 11px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer}
+.wpos .pb.on{background:var(--sea-2);border-color:var(--sea-2);color:#fff}
+.wpos input{font:inherit;font-size:12.5px;padding:5px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);width:210px}
+.wpos .msg{font-size:12px}
 .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .vgrid .vcap{font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 6px}
 .vgrid[data-m="ship"]{grid-template-columns:1fr} .vgrid[data-m="ship"] .vwind{display:none}
@@ -523,13 +528,20 @@ footer a{color:var(--accent)}
           <option value="swell1">너울</option>
         </select>
       </div>
+      <div class="wpos" id="wpos">
+        <span class="dim">Windy 중심</span>
+        <span id="wposBtns"></span>
+        <input id="wposIn" type="text" placeholder="좌표 붙여넣기 예) 35.10, 129.04" aria-label="Windy 지도 중심 좌표 (위도, 경도)">
+        <button type="button" class="pb" id="wposGo">이동</button>
+        <span class="msg dim" id="wposMsg"></span>
+      </div>
       <div class="vgrid" id="vgrid" data-m="both">
         <div class="vship">
           <p class="vcap">선박 위치 (VesselFinder · AIS)</p>
           <div class="vmap"><iframe id="oceanMap" title="MT OCEAN ACE 11 실시간 위치 지도" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
         </div>
         <div class="vwind">
-          <p class="vcap">바람 · 풍속 m/s (Windy · ECMWF 예보)</p>
+          <p class="vcap">바람 · 풍속 m/s (Windy · ECMWF 예보) · <span id="wposCap">남해안</span> 중심</p>
           <div class="vmap"><iframe id="windMap" title="한국 연안 풍속 지도 (Windy)" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
         </div>
       </div>
@@ -941,14 +953,65 @@ function loadOceanMap(force){
     ra: location.origin + location.pathname });
   f.src = 'https://www.vesselfinder.com/aismap?' + q.toString();
 }
-// Windy 바람 지도 (한국 남해안 중심, 풍속 m/s). 지도는 Windy가 스스로 최신 예보로 갱신
+// Windy 바람 지도 (풍속 m/s). 중심은 항구 버튼이나 좌표 입력으로 고르고, 이 브라우저에 기억
+const WIND_PORTS = [
+  ['남해안', 35.0, 128.5, 6], ['울산', 35.48, 129.40, 9], ['부산', 35.08, 129.06, 9], ['여수·광양', 34.86, 127.72, 9],
+  ['대산', 37.00, 126.36, 9], ['인천', 37.42, 126.55, 9], ['평택', 36.97, 126.82, 9], ['군산', 35.97, 126.60, 9],
+  ['목포', 34.78, 126.36, 9], ['포항', 36.03, 129.42, 9]
+];
+const WPOS_KEY = 'hc_wind_center';
+let windPos = (() => { try { return JSON.parse(localStorage.getItem(WPOS_KEY)) || null; } catch(e){ return null; } })() || {name:'남해안', lat:35.0, lon:128.5, zoom:6};
+// '35.10, 129.04' · '35°06.0'N 129°02.4'E' · '35 06 N 129 02 E' 같은 형식을 위도·경도(도)로
+function parseLatLon(t){
+  const u = String(t).toUpperCase().replace(/[′’']/g,"'").replace(/[″”"]/g,'"');
+  let lat, lon;
+  if(/[°'"NSEW]/.test(u)){
+    // 도·분·초 + 방위: 35°06.0'N 129°02.4'E / 35 06 N 129 02 E
+    const parts = u.match(/\d+(?:\.\d+)?(?:[°\s]+\d+(?:\.\d+)?)?(?:['\s]+\d+(?:\.\d+)?)?['"\s]*[NSEW]/g);
+    if(!parts || parts.length < 2) return null;
+    const conv = x => { const n = x.match(/\d+(?:\.\d+)?/g).map(Number), h = x.slice(-1);
+      const v = n[0] + (n[1]||0)/60 + (n[2]||0)/3600; return {v: (h==='S'||h==='W') ? -v : v, h}; };
+    const a = conv(parts[0]), c = conv(parts[1]);
+    [lat, lon] = (a.h==='E'||a.h==='W') ? [c.v, a.v] : [a.v, c.v];
+  } else {
+    // 소수 좌표: 35.10, 129.04 / 35.10 129.04
+    const n = u.match(/-?\d+(?:\.\d+)?/g);
+    if(!n || n.length < 2) return null;
+    [lat, lon] = [Number(n[0]), Number(n[1])];
+  }
+  if(!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  return {lat: Math.round(lat*10000)/10000, lon: Math.round(lon*10000)/10000};
+}
+function setWindPos(p){
+  windPos = p; try { localStorage.setItem(WPOS_KEY, JSON.stringify(p)); } catch(e){}
+  drawWindPos(); loadWindMap(true);
+}
+function drawWindPos(){
+  document.getElementById('wposBtns').innerHTML = WIND_PORTS.map(([n]) => `<button type="button" class="pb ${windPos.name===n?'on':''}" data-p="${n}">${n}</button>`).join(' ');
+  document.querySelectorAll('#wposBtns .pb').forEach(b => b.onclick = () => {
+    const [n, lat, lon, zoom] = WIND_PORTS.find(x => x[0] === b.dataset.p);
+    document.getElementById('wposMsg').textContent = '';
+    setWindPos({name:n, lat, lon, zoom});
+  });
+  document.getElementById('wposCap').textContent = windPos.name === '좌표' ? `${windPos.lat}, ${windPos.lon}` : windPos.name;
+}
+function goWindInput(){
+  const p = parseLatLon(document.getElementById('wposIn').value), msg = document.getElementById('wposMsg');
+  if(!p){ msg.textContent = '좌표를 읽지 못했습니다. 예) 35.10, 129.04'; return; }
+  msg.textContent = `${p.lat}, ${p.lon} 로 이동`;
+  setWindPos({name:'좌표', lat:p.lat, lon:p.lon, zoom:8});
+}
+document.getElementById('wposGo').onclick = goWindInput;
+document.getElementById('wposIn').addEventListener('keydown', e => { if(e.key === 'Enter') goWindInput(); });
+drawWindPos();
 function loadWindMap(force){
   const f = document.getElementById('windMap');
   const layer = document.getElementById('windLayer').value;
   if(f.dataset.layer === layer && !force) return;
   f.dataset.layer = layer;
-  const q = new URLSearchParams({ lat:'35.0', lon:'128.5', detailLat:'35.0', detailLon:'128.5', zoom:'6',
-    level:'surface', overlay:layer, product:'ecmwf', menu:'', message:'true', marker:'', calendar:'now',
+  const {lat, lon, zoom} = windPos;
+  const q = new URLSearchParams({ lat:String(lat), lon:String(lon), detailLat:String(lat), detailLon:String(lon), zoom:String(zoom),
+    level:'surface', overlay:layer, product:'ecmwf', menu:'', message:'true', marker:'true', calendar:'now',
     pressure:'', type:'map', location:'coordinates', detail:'', metricWind:'m/s', metricTemp:'°C', radarRange:'-1' });
   f.src = 'https://embed.windy.com/embed2.html?' + q.toString();
 }
