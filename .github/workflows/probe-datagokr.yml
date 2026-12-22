@@ -1,0 +1,17 @@
+# 임시: data.go.kr 해양수산부 API 점검 (확인 후 삭제)
+name: Probe data.go.kr (temporary)
+on:
+  push:
+    branches: [claude/awesome-ride-b3zg6z]
+    paths: [scripts/probe_datagokr.py, .github/workflows/probe-datagokr.yml]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: python scripts/probe_datagokr.py 15006354 15006353
