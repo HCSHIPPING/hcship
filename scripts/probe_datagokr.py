@@ -22,7 +22,7 @@ for did in sys.argv[1:]:
         j = json.loads(body)
     except Exception:
         print(mask(body[:300])); continue
-    print("keys:", list(j)[:20]); print(json.dumps(j, ensure_ascii=False)[:1200])
+    print("name:", j.get("name")); print("distribution:", json.dumps(j.get("distribution"), ensure_ascii=False)[:800])
     print("title:", j.get("info", {}).get("title"), "| host:", j.get("host"), "| basePath:", j.get("basePath"), "| servers:", j.get("servers"))
     for path, ops in (j.get("paths") or {}).items():
         for m, op in ops.items():
@@ -49,10 +49,10 @@ kst = datetime.now(timezone(timedelta(hours=9)))
 d0, d1 = (kst - timedelta(days=1)).strftime("%Y%m%d"), kst.strftime("%Y%m%d")
 tries = [
     ("CntlVssl2/Info", {"prtAgCd": "020"}),
-    ("VsslEtrynd5/Info", {"prtAgCd": "020", "sde": d0, "ede": d1}),
+    ("CntlVssl2/Info", {"prtAgCd": "020", "sde": d0, "ede": d1}),
 ]
 for path, q in tries:
-    for typ in ({"_type": "json"}, {}):
+    for typ in ({},):
         qs = urllib.parse.urlencode({"serviceKey": KEY, "pageNo": 1, "numOfRows": 3, **q, **typ})
         st, body = get(f"https://apis.data.go.kr/1192000/{path}?{qs}")
         print(f"\n=== call {path} {typ or 'xml'}: HTTP {st}, {len(body)} bytes")
