@@ -12,6 +12,21 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      - name: Which secrets are visible (yes/no only)
+        env:
+          S1: ${{ secrets.SITE_PASSWORD }}
+          S2: ${{ secrets.DATA_GO_KR_KEY }}
+          S3: ${{ secrets.DATA_GO_KR }}
+          S4: ${{ secrets.DATAGOKR_KEY }}
+          S5: ${{ secrets.SERVICE_KEY }}
+          S6: ${{ secrets.DATA_KEY }}
+          S7: ${{ secrets.PUBLIC_DATA_KEY }}
+          S8: ${{ secrets.AISSTREAM_API_KEY }}
+          V1: ${{ vars.DATA_GO_KR_KEY }}
+        run: |
+          for n in S1:SITE_PASSWORD S2:DATA_GO_KR_KEY S3:DATA_GO_KR S4:DATAGOKR_KEY S5:SERVICE_KEY S6:DATA_KEY S7:PUBLIC_DATA_KEY S8:AISSTREAM_API_KEY V1:vars.DATA_GO_KR_KEY; do
+            v="${n%%:*}"; if [ -n "${!v}" ]; then echo "${n#*:}: set"; else echo "${n#*:}: empty"; fi
+          done
       - env:
-          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
-        run: python scripts/probe_datagokr.py 15006354 15006353
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY || vars.DATA_GO_KR_KEY }}
+        run: python scripts/probe_datagokr.py 15055851
