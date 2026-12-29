@@ -22,6 +22,7 @@ for did in sys.argv[1:]:
         j = json.loads(body)
     except Exception:
         print(mask(body[:300])); continue
+    print("keys:", list(j)[:20]); print(json.dumps(j, ensure_ascii=False)[:1200])
     print("title:", j.get("info", {}).get("title"), "| host:", j.get("host"), "| basePath:", j.get("basePath"), "| servers:", j.get("servers"))
     for path, ops in (j.get("paths") or {}).items():
         for m, op in ops.items():
@@ -36,8 +37,13 @@ for did in sys.argv[1:]:
 # 2) 선박제원 데이터셋 찾기 (포털 검색 결과 제목·번호만)
 st, body = get("https://www.data.go.kr/tcs/dss/selectDataSetList.do?dType=API&keyword=" + urllib.parse.quote("선박제원") + "&perPage=20")
 print(f"\n=== search 선박제원: HTTP {st}")
-for m in re.finditer(r'/data/(\d+)/openapi\.do[^>]*>\s*<span class="title">(.*?)</span>', body, re.S):
-    print(" ", m.group(1), re.sub(r"\s+|<[^>]+>", " ", m.group(2)).strip())
+seen = set()
+for m in re.finditer(r'/data/(\d+)/openapi\.do', body):
+    did = m.group(1)
+    if did in seen: continue
+    seen.add(did)
+    seg = re.sub(r"<[^>]+>", " ", body[m.end():m.end() + 600])
+    print(" ", did, re.sub(r"\s+", " ", seg).strip()[:90])
 # 3) 실제 호출 (응답 앞부분만, 키는 가림)
 kst = datetime.now(timezone(timedelta(hours=9)))
 d0, d1 = (kst - timedelta(days=1)).strftime("%Y%m%d"), kst.strftime("%Y%m%d")
